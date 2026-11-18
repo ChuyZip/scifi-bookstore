@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ruta-salto-cuantico",
+    "title": "Ruta de Salto Cuántico: El Fin de la Realidad Lineal",
+    "curator": "@Vance_Kaelen",
+    "featured": true,
+    "description": "Novelas que exploran el colapso del tiempo continuo, universos paralelos y memorias no euclidianas.",
+    "tags": ["Paradojas Temporales", "Multiversos"],
+    "complexity": "Avanzado",
+    "rating": 4.9,
+    "saves": 9420,
+    "bookSlugs": ["horizonte-singular", "paradoja-de-dirac"]
+  },
+  {
+    "id": "neon-y-cromo",
+    "title": "Neón & Cromo",
+    "curator": "@Lyra_Nebula",
+    "featured": false,
+    "description": "Distopías corporativas donde los implantes neuronales y la resistencia callejera redefinen qué significa ser humano.",
+    "tags": ["Megaciudades Cyberpunk", "Inteligencia Artificial Despierta"],
+    "complexity": "Intermedio",
+    "rating": 4.9,
+    "saves": 1280,
+    "bookSlugs": ["neon-cero"]
+  },
+  {
+    "id": "primer-contacto",
+    "title": "Primer Contacto: Señales del Vacío",
+    "curator": "@Sintetico_9",
+    "featured": false,
+    "description": "¿Qué ocurre cuando la señal recibida no es un saludo? Historias de encuentros con inteligencias desconocidas.",
+    "tags": ["Primer Contacto", "Ecología Cósmica"],
+    "complexity": "Intermedio",
+    "rating": 4.8,
+    "saves": 890,
+    "bookSlugs": ["ecos-de-titan", "cronicas-de-aethel"]
+  }
+]
