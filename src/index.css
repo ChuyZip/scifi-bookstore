@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/* Tokens de Starlight Archive (colores, tipografías, espaciados) copiados del prototipo */
+@config '../tailwind.config.js';
+
+@layer base {
+  body {
+    @apply bg-background font-body-md text-body-md text-on-background min-h-screen antialiased;
+    overscroll-behavior: none;
+  }
+
+  ::selection {
+    @apply bg-secondary-fixed text-surface-container-lowest;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-secondary-fixed;
+  }
+}
+
+/* Íconos de Material Symbols: <span className="material-symbols-outlined">menu_book</span> */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  line-height: 1;
+  user-select: none;
+}
