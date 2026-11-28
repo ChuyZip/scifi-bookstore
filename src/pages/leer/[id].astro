@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReaderWorkspace from '../../components/ReaderWorkspace.astro';
+import type { Libro } from '../../components/BookCard.astro';
+import librosData from '../../data/libros.json';
+
+export function getStaticPaths() {
+  const libros = librosData as Libro[];
+  return libros.map((libro) => ({
+    params: { id: libro.id },
+    props: {
+      libro,
+      otrosLibros: libros.filter((item) => item.id !== libro.id).slice(0, 3),
+    },
+  }));
+}
+
+interface Props {
+  libro: Libro;
+  otrosLibros: Libro[];
+}
+
+const { libro, otrosLibros } = Astro.props;
+---
+
+<BaseLayout
+  title={`${libro.tituloCorto} · Lector | Archivo Estelar`}
+  description={libro.sinopsis}
+  currentPath={`/leer/${libro.id}/`}
+>
+  <ReaderWorkspace libro={libro} otrosLibros={otrosLibros} />
+</BaseLayout>

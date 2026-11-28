@@ -1,0 +1,123 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <img src="/iconos/orbita.svg" alt="" width="24" height="24" />
+        <strong>Archivo Estelar</strong>
+      </div>
+      <p class="footer-copy body-pretty">
+        Biblioteca estática de ciencia ficción construida con Astro. Lectura directa en el
+        navegador sin registro, rastreadores ni servidor en tiempo de ejecución.
+      </p>
+    </div>
+
+    <div class="footer-links">
+      <h3>Navegación</h3>
+      <ul>
+        <li><a href="/">Inicio</a></li>
+        <li><a href="/catalogo/">Catálogo completo</a></li>
+        <li><a href="/leer/cronicas-de-aethel/">Lector web</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-links">
+      <h3>Arquitectura</h3>
+      <ul>
+        <li><span>Salida estática (`dist/`)</span></li>
+        <li><span>Tipografías Inter &amp; Georgia</span></li>
+        <li><span>Progreso local en navegador</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© {year} Archivo Estelar · Biblioteca Sci-Fi</span>
+    <span class="footer-pill">Astro Static Build · Sin backend</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    background-color: var(--color-oscuro-abismo);
+    border-top: 1px solid var(--color-borde-sutil);
+    padding-block: var(--space-12) var(--space-8);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-texto-principal);
+    font-size: 1.05rem;
+    margin-bottom: var(--space-3);
+  }
+
+  .footer-copy {
+    margin: 0;
+    max-width: 42ch;
+    font-size: 0.9rem;
+    color: var(--color-texto-secundario);
+  }
+
+  .footer-links h3 {
+    margin: 0 0 var(--space-3);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-menta-principal);
+  }
+
+  .footer-links ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    font-size: 0.9rem;
+    color: var(--color-texto-secundario);
+  }
+
+  .footer-links a:hover {
+    color: var(--color-menta-brillante);
+  }
+
+  .footer-bottom {
+    margin-top: var(--space-10);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-borde-sutil);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: 0.825rem;
+    color: var(--color-texto-atenuado);
+  }
+
+  .footer-pill {
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-oscuro-panel);
+    border: 1px solid var(--color-borde-sutil);
+    color: var(--color-menta-principal);
+    font-weight: 500;
+  }
+</style>

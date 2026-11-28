@@ -1,0 +1,243 @@
+---
+import type { Libro } from './BookCard.astro';
+
+interface Props {
+  destacados: Libro[];
+}
+
+const { destacados } = Astro.props;
+const portadaPrincipal = destacados[0];
+const portadaSecundaria = destacados[1];
+const portadaTerciaria = destacados[2];
+---
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-content">
+      <span class="badge">Archivo Estelar · Lectura 100% Estática</span>
+
+      <h1 class="hero-title heading-balance">
+        Lee universos más allá de las estrellas
+      </h1>
+
+      <p class="hero-subtitle body-pretty">
+        Accede a novelas y crónicas de ciencia ficción directamente desde tu navegador.
+        Sin cuentas, sin servidores en ejecución y con tipografía optimizada para sesiones largas.
+      </p>
+
+      <div class="hero-actions">
+        <a href="/catalogo/" class="btn btn-mint">Explorar biblioteca</a>
+        {
+          portadaPrincipal && (
+            <a href={`/leer/${portadaPrincipal.id}/`} class="btn btn-secondary">
+              Leer «{portadaPrincipal.tituloCorto}»
+            </a>
+          )
+        }
+      </div>
+
+      <dl class="hero-stats">
+        <div>
+          <dt>Obras completas</dt>
+          <dd>6 títulos curados</dd>
+        </div>
+        <div>
+          <dt>Despliegue</dt>
+          <dd>Estático `dist/`</dd>
+        </div>
+        <div>
+          <dt>Tipografía</dt>
+          <dd>Inter &amp; Georgia</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="hero-showcase" aria-label="Obras destacadas del archivo">
+      {
+        portadaTerciaria && (
+          <a href={`/leer/${portadaTerciaria.id}/`} class="stack-card stack-back" tabindex="-1">
+            <img
+              src={portadaTerciaria.portada}
+              alt={`Portada de ${portadaTerciaria.titulo}`}
+              width="240"
+              height="336"
+            />
+          </a>
+        )
+      }
+      {
+        portadaSecundaria && (
+          <a href={`/leer/${portadaSecundaria.id}/`} class="stack-card stack-mid" tabindex="-1">
+            <img
+              src={portadaSecundaria.portada}
+              alt={`Portada de ${portadaSecundaria.titulo}`}
+              width="250"
+              height="350"
+            />
+          </a>
+        )
+      }
+      {
+        portadaPrincipal && (
+          <a href={`/leer/${portadaPrincipal.id}/`} class="stack-card stack-front">
+            <img
+              src={portadaPrincipal.portada}
+              alt={`Portada de ${portadaPrincipal.titulo}`}
+              width="270"
+              height="378"
+            />
+            <span class="stack-pill">Lectura inmediata →</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--space-12) var(--space-16);
+    background-color: var(--color-oscuro-profundo);
+    border-bottom: 1px solid var(--color-borde-sutil);
+  }
+
+  @media (min-width: 960px) {
+    .hero {
+      padding-block: var(--space-16) var(--space-20);
+    }
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+
+  .hero-title {
+    margin: 0;
+    max-width: 16ch;
+    font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--color-texto-principal);
+  }
+
+  .hero-subtitle {
+    margin: 0;
+    max-width: 54ch;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-texto-secundario);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .hero-stats {
+    margin: var(--space-2) 0 0;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-borde-sutil);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    width: 100%;
+    max-width: 34rem;
+  }
+
+  .hero-stats dt {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-texto-atenuado);
+  }
+
+  .hero-stats dd {
+    margin: 0.25rem 0 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-menta-brillante);
+  }
+
+  .hero-showcase {
+    position: relative;
+    height: 25rem;
+    max-width: 24rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .stack-card {
+    position: absolute;
+    width: 15.5rem;
+    aspect-ratio: 5 / 7;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--color-borde-sutil);
+    box-shadow: var(--shadow-elevated);
+    background-color: var(--color-oscuro-abismo);
+    transition: transform 420ms var(--ease-editorial), border-color 300ms var(--ease-editorial);
+  }
+
+  .stack-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .stack-back {
+    top: 0;
+    right: 0;
+    transform: rotate(9deg) translate(0.5rem, 0.5rem);
+    opacity: 0.75;
+  }
+
+  .stack-mid {
+    top: 1.25rem;
+    left: 0.25rem;
+    transform: rotate(-6deg);
+    opacity: 0.9;
+  }
+
+  .stack-front {
+    top: 2.25rem;
+    left: 3rem;
+    z-index: 2;
+    border-color: var(--color-borde-menta);
+  }
+
+  .stack-front:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: var(--color-menta-brillante);
+  }
+
+  .stack-pill {
+    position: absolute;
+    left: var(--space-3);
+    bottom: var(--space-3);
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-full);
+    background-color: rgba(20, 2, 13, 0.9);
+    border: 1px solid var(--color-borde-menta);
+    color: var(--color-menta-brillante);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+</style>

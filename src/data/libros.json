@@ -1,0 +1,330 @@
+[
+  {
+    "id": "cronicas-de-aethel",
+    "titulo": "Crónicas de Aethel: El Despertar del Vacío",
+    "tituloCorto": "Crónicas de Aethel",
+    "subtitulo": "Volumen I · Sector Cygnus",
+    "autor": "Kaelen Voss",
+    "genero": "Space Opera",
+    "generoSlug": "space-opera",
+    "anio": 2025,
+    "paginas": 380,
+    "tiempoLectura": "6h 15m",
+    "rigorCientifico": 4.7,
+    "idioma": "Castellano",
+    "licencia": "Dominio Abierto CC0",
+    "codigoArchivo": "CYG-8820",
+    "valoracion": 4.9,
+    "destacado": true,
+    "portada": "/portadas/cronicas-de-aethel.svg",
+    "sinopsis": "Año estelar 3204. En las coordenadas desérticas del Sector Cygnus, la nave de prospección profunda Hermes IV capta un pulso de sincrotrón artificial frente a un mega anillo toroidal de seis mil kilómetros de radio.",
+    "etiquetas": ["Megaestructuras", "Primer contacto", "Exploración profunda"],
+    "capitulos": [
+      {
+        "numero": 0,
+        "titulo": "Prólogo: El eco en el vacío",
+        "tiempo": "6 min",
+        "bitacora": "Registro de Audio 042-Cyg // Frecuencia de respaldo",
+        "parrafos": [
+          "Durante tres siglos la Cartografía Exterior sostuvo que el Sector Cygnus era un desierto gravitacional. Las sondas automáticas atravesaban sus corredores de polvo frío sin detectar más que hidrógeno ionizado y restos de supernovas anteriores al nacimiento del sistema solar.",
+          "La primera anomalía apareció en el séptimo mes de deriva silenciosa de la Hermes IV. No fue una señal de radio convencional ni un destello óptico, sino una pausa idéntica a un compás musical repetido cada cuarenta y tres milisegundos en la banda de rayos X blandos.",
+          "Quienquiera que hubiera calibrado aquel faro no intentaba ocultar su presencia. Al contrario: esperaba a que una tripulación capaz de distinguir el orden matemático del ruido cósmico cruzara la línea de sombra."
+        ]
+      },
+      {
+        "numero": 1,
+        "titulo": "Señales en Tau Ceti",
+        "tiempo": "9 min",
+        "bitacora": "Bitácora Sublumínica // Transmisión 01-A · Oficial Darian Vance",
+        "parrafos": [
+          "No era estática ordinaria. El ruido blanco que durante seis meses terrestres había sido la única compañía sónica de la tripulación en el puente secundario de la Hermes IV mutó en una frecuencia compacta, cristalina y angustiosamente ordenada. Mara Silva retiró los transductores neuronales de sus sienes con un movimiento reflejo, sintiendo el aroma metálico del ozono caliente que desprendían los disipadores criogénicos del panel de telemetría.",
+          "A través de la cúpula frontal de cuarzo presurizado, la constelación de Cygnus se extendía como una herida de polvo luminoso sobre la negrura total. No había planetas habitables cartografiados en un radio de dieciocho años luz. Sin embargo, el sensor de masa gravitacional marcaba un desplazamiento equivalente a doce masas lunares concentradas en una franja nanométrica: un anillo hueco de aleación desconocida, orbitando una enana blanca con la elegancia matemática de un compás perfecto.",
+          "—Silva, ven a ver esta modulación —susurró Vance desde la consola de astrometría profunda—. Las armónicas de radiofrecuencia están recalculando nuestros propios protocolos de aproximación antes de que nosotros los ejecutemos. Quienquiera que haya construido ese mega anillo no está esperando a que llamemos a su puerta; ya ha encendido las luces del vestíbulo.",
+          "El motor de curvatura emitió un zumbido sordo al reducir la inyección de plasma. Frente a ellos, el toroide alienígena comenzó a iluminarse a lo largo de su perímetro ecuatorial: millones de nodos bioluminiscentes de color menta y burdeos titilaron en respuesta directa al latido térmico de los reactores de la nave."
+        ]
+      },
+      {
+        "numero": 2,
+        "titulo": "Salto subespacial y anomalías",
+        "tiempo": "11 min",
+        "bitacora": "Telemetría de Casco // Nodo 09 · Comandante Mara Silva",
+        "parrafos": [
+          "El descenso hacia la cara interior del anillo exigió apagar los compensadores inerciales principales para evitar resonancias con la red magnética de la estructura. Cada kilómetro recorrido reducía la radiación de fondo hasta dejar la cabina sumida en una quietud casi orgánica.",
+          "En los visores ópticos, las placas del mega anillo revelaron incrustaciones de vidrio obsidiana grabadas con series geométricas que cambiaban de inclinación conforme variaba el ángulo de la luz estelar. No era un monumento muerto; el sistema respiraba energía residual de la enana blanca mediante filamentos superconductores.",
+          "—Canal taquiónico sincronizado —anunció el computador de a bordo con una cadencia serena—. Primer paquete de archivo listo para lectura local."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "neon-cero",
+    "titulo": "Neón Cero: Redención de Silicio",
+    "tituloCorto": "Neón Cero",
+    "subtitulo": "Archivo Ciberespacial · Vol. IV",
+    "autor": "Sara Chen",
+    "genero": "Cyberpunk",
+    "generoSlug": "cyberpunk",
+    "anio": 2024,
+    "paginas": 295,
+    "tiempoLectura": "4h 50m",
+    "rigorCientifico": 4.3,
+    "idioma": "Castellano",
+    "licencia": "CC BY-SA 4.0",
+    "codigoArchivo": "NEO-4091",
+    "valoracion": 4.8,
+    "destacado": true,
+    "portada": "/portadas/neon-cero.svg",
+    "sinopsis": "En los niveles bajos de Nueva Shanghái orbital, una decodificadora neural extrae recuerdos cifrados del último arquitecto biotecnológico antes de que su memoria sea purgada.",
+    "etiquetas": ["Ciberespacio", "IA autónoma", "Ciudades orbitales"],
+    "capitulos": [
+      {
+        "numero": 1,
+        "titulo": "Lluvia ácida sobre el Anillo Tres",
+        "tiempo": "8 min",
+        "bitacora": "Consola Clandestina // Sector 17-K",
+        "parrafos": [
+          "En el Anillo Tres la lluvia no cae del cielo; condensa en las vigas de refrigeración de los servidores corporativos y desciende como una neblina tibia que huele a cobre y té verde sintético. Lin Mei ajustó el visor monocromático sobre su ojo izquierdo mientras el lector óptico terminaba de volcar tres terabytes de memoria fría.",
+          "Los cartuchos de vidrio óptico no llevaban sello de fábrica. Habían sobrevivido a dos incendios de datos y a una purga de red ejecutada desde la órbita alta, lo que significaba que su contenido valía más que cualquier patente genética del consorcio.",
+          "Al conectar el terminal sin puente de red, la primera línea de texto apareció en tipografía verde menta sobre el fondo oscuro: «Si estás leyendo esto fuera de la intranet de Helios, la ciudad ya ha olvidado quién diseñó su respiración»."
+        ]
+      },
+      {
+        "numero": 2,
+        "titulo": "El archivo fantasma",
+        "tiempo": "10 min",
+        "bitacora": "Volcado Sináptico // Firma 0x9F",
+        "parrafos": [
+          "Las calles de nivel inferior vibraban bajo el tránsito silencioso de los trenes magnéticos de carga. Mei cerró las persianas de acero de su taller para impedir que los drones de inventario escanearan las frecuencias de su banco de pruebas.",
+          "Dentro del bloque cifrado no había planos de armas ni balances financieros. Había diarios de audio, poemas escritos en código ensamblador y la topología completa de una red cívica diseñada para devolver el control del agua y la luz a los distritos periféricos.",
+          "Despertar aquella arquitectura suponía encender un faro en medio de una vigilancia absoluta, pero dejarla morir en silencio habría borrado la última prueba de que la ciudad pudo haber sido distinta."
+        ]
+      },
+      {
+        "numero": 3,
+        "titulo": "Protocolo de liberación",
+        "tiempo": "9 min",
+        "bitacora": "Transmisión Abierta // Frecuencia Libre",
+        "parrafos": [
+          "A medianoche, los paneles publicitarios de tres kilómetros de altura parpadearon durante medio segundo. Nadie en las torres ejecutivas advirtió la microinterrupción, pero en cuatro mil terminales domésticos del Anillo Tres se abrió de golpe una biblioteca entera de planos públicos.",
+          "Lin Mei desconectó el cable de fibra, guardó el cristal óptico en su chaqueta y salió al corredor húmedo antes de que sonaran las sirenas de mantenimiento."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "horizonte-singular",
+    "titulo": "Horizonte Singular: La Última Frontera",
+    "tituloCorto": "Horizonte Singular",
+    "subtitulo": "Tratado de Relatividad Aplicada",
+    "autor": "Dra. Aris Thorne",
+    "genero": "Hard Sci-Fi",
+    "generoSlug": "hard-scifi",
+    "anio": 2025,
+    "paginas": 420,
+    "tiempoLectura": "7h 10m",
+    "rigorCientifico": 4.95,
+    "idioma": "Castellano",
+    "licencia": "Dominio Abierto CC0",
+    "codigoArchivo": "HRZ-1104",
+    "valoracion": 4.95,
+    "destacado": true,
+    "portada": "/portadas/horizonte-singular.svg",
+    "sinopsis": "Astrofísica rigurosa en la órbita crítica de un agujero negro supermasivo, donde una estación de observación experimenta dilatación temporal extrema mientras intenta transmitir sus datos.",
+    "etiquetas": ["Astrofísica", "Dilatación temporal", "Ciencia dura"],
+    "capitulos": [
+      {
+        "numero": 1,
+        "titulo": "Órbita de Miller-Kerr",
+        "tiempo": "10 min",
+        "bitacora": "Observatorio Estacionario G-9 // Reloj Atómico Desfasado",
+        "parrafos": [
+          "A cuatro radios de Schwarzschild del horizonte de sucesos, la luz de las estrellas lejanas no titila: se curva en arcos de azul intenso alrededor del disco de acreción como si el universo entero se reflejara en la pupila de un ojo negro.",
+          "La doctora Aris Thorne comprobó la deriva entre los dos relojes de cesio del laboratorio. El cronómetro interno marcaba las seis de la mañana del martes; la baliza de sincronización recibida desde la estación madre en la nube exterior informaba que habían transcurrido diecinueve meses desde el último parte médico.",
+          "Cada experimento exigía precisión quirúrgica. Un error de medio grado en el vector de empuje transformaría la sonda en radiación térmica antes de que la señal pudiera abandonar el pozo gravitacional."
+        ]
+      },
+      {
+        "numero": 2,
+        "titulo": "El corrimiento al burdeos",
+        "tiempo": "12 min",
+        "bitacora": "Registro Espectral // Banda Láser Infrarroja",
+        "parrafos": [
+          "Para vencer el estiramiento gravitacional de las ondas electromagnéticas, el equipo modulaba sus mensajes en pulsos ultravioleta de alta energía sabiendo que llegarían a las antenas receptoras convertidos en una débil brasa carmesí.",
+          "—No enviamos palabras —explicó Thorne a los becarios recién despertados de la hibernación—. Enviamos ecuaciones compactas y diarios comprimidos. Si la Tierra cambia mientras miramos el abismo, al menos sabrán qué descubrimos en la frontera."
+        ]
+      },
+      {
+        "numero": 3,
+        "titulo": "Retorno balístico",
+        "tiempo": "11 min",
+        "bitacora": "Maniobra Oberth // Ignición de Salida",
+        "parrafos": [
+          "Cuando los motores de fusión encendieron la maniobra de escape en el periastro exacto, la estructura entera del observatorio crujió como un casco de madera sometido a presión abisal.",
+          "Veinte minutos más tarde, libres del cono de sombra gravitacional, las pantallas volvieron a recibir el mapa estelar sin distorsión. En el buzón de entrada aguardaban cuatro décadas de historia humana esperando ser leídas."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ecos-de-titan",
+    "titulo": "Ecos de Titán: Canto Criogénico",
+    "tituloCorto": "Ecos de Titán",
+    "subtitulo": "Crónica Submarina de Saturno",
+    "autor": "Elena Rostova",
+    "genero": "Primer Contacto",
+    "generoSlug": "primer-contacto",
+    "anio": 2024,
+    "paginas": 340,
+    "tiempoLectura": "5h 40m",
+    "rigorCientifico": 4.8,
+    "idioma": "Castellano",
+    "licencia": "CC BY 4.0",
+    "codigoArchivo": "TTN-3072",
+    "valoracion": 4.75,
+    "destacado": true,
+    "portada": "/portadas/ecos-de-titan.svg",
+    "sinopsis": "Sondas autónomas sumergidas en los mares de metano líquido de Titán registran patrones acústicos armónicos que responden a las mareas gravitacionales de Saturno.",
+    "etiquetas": ["Astrobiología", "Titán", "Oceanografía alienígena"],
+    "capitulos": [
+      {
+        "numero": 1,
+        "titulo": "Bajo el hielo de Kraken Mare",
+        "tiempo": "8 min",
+        "bitacora": "Batiscafo Nereida-II // Profundidad 180 metros",
+        "parrafos": [
+          "A ciento setenta y nueve grados bajo cero, el mar de Kraken Mare no produce espuma ni olas nerviosas; se mueve con la densidad sedosa de un aceite oscuro bajo un cielo perpetuamente anaranjado.",
+          "Los hidrófonos criogénicos de la sonda Nereida-II captaron el primer acorde cuando los anillos de Saturno cruzaron el cenit. No era fractura de hielo ni burbujeo geotérmico: era una serie de armónicos descendentes que cambiaban de timbre según la salinidad de los hidrocarburos.",
+          "Elena Rostova reprodujo el registro a velocidad humana en la base orbital de Encélado. La sala entera quedó en silencio al escuchar un canto lento, casi coral, que parecía haber resonado durante millones de inviernos."
+        ]
+      },
+      {
+        "numero": 2,
+        "titulo": "Química de la memoria",
+        "tiempo": "10 min",
+        "bitacora": "Laboratorio de Espectrometría // Muestra B-14",
+        "parrafos": [
+          "Las cámaras infrarrojas mostraron colonias de vesículas azotosómicas alineadas alrededor de chimeneas minerales en el lecho del mar líquido. Al vibrar en conjunto, cada cavidad actuaba como un resonador natural.",
+          "Cuando la sonda emitió un pulso piloto de baja potencia, la colonia tardó exactamente diecinueve segundos en devolver la misma secuencia invertida, como si probara la elasticidad del visitante metálico."
+        ]
+      },
+      {
+        "numero": 3,
+        "titulo": "Archivo acústico abierto",
+        "tiempo": "9 min",
+        "bitacora": "Informe Final de Misión // Dominio Público",
+        "parrafos": [
+          "La tripulación decidió desactivar los sonares de mapeo invasivo y dejar únicamente micrófonos pasivos fondeados sobre el sedimento orgánico.",
+          "Desde entonces, cada noche terrestre los observatorios aficionados pueden sintonizar el archivo público y escuchar cómo canta un océano sin agua a mil cuatrocientos millones de kilómetros del Sol."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "el-sol-naciente-de-proxima",
+    "titulo": "El Sol Naciente de Próxima",
+    "tituloCorto": "Sol de Próxima",
+    "subtitulo": "Arquitecturas Simbióticas",
+    "autor": "Mateo Valdivia",
+    "genero": "Solarpunk",
+    "generoSlug": "solarpunk",
+    "anio": 2026,
+    "paginas": 260,
+    "tiempoLectura": "4h 15m",
+    "rigorCientifico": 4.4,
+    "idioma": "Castellano",
+    "licencia": "Dominio Abierto CC0",
+    "codigoArchivo": "PRX-5508",
+    "valoracion": 4.85,
+    "destacado": false,
+    "portada": "/portadas/el-sol-naciente-de-proxima.svg",
+    "sinopsis": "Una comunidad agrícola establecida en el terminador crepuscular de Próxima Centauri b diseña invernaderos magnéticos que transforman las tormentas solares en cosechas luminosas.",
+    "etiquetas": ["Solarpunk", "Exoplanetas", "Ecología estelar"],
+    "capitulos": [
+      {
+        "numero": 1,
+        "titulo": "La franja del crepúsculo eterno",
+        "tiempo": "8 min",
+        "bitacora": "Invernadero Colectivo 4 // Próxima b",
+        "parrafos": [
+          "En un planeta anclado por marea a su estrella enana roja, la palabra mediodía carece de sentido. La luz rojiza permanece detenida para siempre a doce grados sobre las crestas occidentales, proyectando sombras largas y aterciopeladas sobre los terrazgos de basalto.",
+          "Camila recorrió las pasarelas de bambú sintético revisando los colectores de ferrita que cubrían las cúpulas de cultivo. Cada vez que Próxima Centauri lanzaba una llamarada ultravioleta, los escudos magnéticos desviaban la tormenta hacia bobinas subterráneas que alimentaban los viveros del lado nocturno.",
+          "La supervivencia en el terminador no se había logrado conquistando el clima, sino aprendiendo a danzar con el pulso irregular de una estrella temperamental."
+        ]
+      },
+      {
+        "numero": 2,
+        "titulo": "Semillas de cobre y líquenes",
+        "tiempo": "9 min",
+        "bitacora": "Cuaderno Botánico // Estación Terminador",
+        "parrafos": [
+          "Los primeros colonos habían traído catálogos de trigo y maíz convencionales que fracasaron bajo el espectro infrarrojo. La solución llegó al combinar helechos terrestres de sotobosque con pigmentos fotoprotectores inspirados en algas polares.",
+          "Bajo el domo número cuatro, las hojas adquirieron un tono burdeos aterciopelado que absorbía con eficacia la radiación débil de la enana roja y devolvía un aroma fresco a menta silvestre cada vez que se abría el riego por neblina."
+        ]
+      },
+      {
+        "numero": 3,
+        "titulo": "La cosecha de la aurora",
+        "tiempo": "7 min",
+        "bitacora": "Fiesta del Ciclo Orbital // Día 11.2",
+        "parrafos": [
+          "Cada once días terrestres, cuando las mareas térmicas equilibraban las corrientes de aire entre el hemisferio diurno y el helado, la aldea apagaba las lámparas de servicio para contemplar las auroras verdes recorrer la bóveda atmosférica.",
+          "Sobre mesas largas de madera laminada compartían pan recién horneado, infusiones de hoja oscura y nuevos capítulos de sus crónicas impresos en papel de fibra agrícola."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "paradoja-de-dirac",
+    "titulo": "Paradoja de Dirac",
+    "tituloCorto": "Paradoja de Dirac",
+    "subtitulo": "Cuadernos de Interferencia",
+    "autor": "Linus K. Ward",
+    "genero": "Multiversos",
+    "generoSlug": "multiversos",
+    "anio": 2025,
+    "paginas": 510,
+    "tiempoLectura": "8h 30m",
+    "rigorCientifico": 4.9,
+    "idioma": "Castellano",
+    "licencia": "CC BY-SA 4.0",
+    "codigoArchivo": "DRC-9043",
+    "valoracion": 4.9,
+    "destacado": false,
+    "portada": "/portadas/paradoja-de-dirac.svg",
+    "sinopsis": "El fallo inesperado de una cámara criogénica de interferometría entrelaza las notas de laboratorio de dos físicos separados por cien bifurcaciones cuánticas divergentes.",
+    "etiquetas": ["Física cuántica", "Universos paralelos", "Misterio científico"],
+    "capitulos": [
+      {
+        "numero": 1,
+        "titulo": "Dos firmas en el mismo cuaderno",
+        "tiempo": "9 min",
+        "bitacora": "Laboratorio Subterráneo 7 // Ginebra-Sur",
+        "parrafos": [
+          "El martes por la noche, el profesor Julián Salas dejó su libreta de papel cuadriculado sobre la mesa óptica y cerró el laboratorio con llave biométrica. Al volver a las siete de la mañana, las ecuaciones de su propia caligrafía habían sido corregidas en el margen derecho con tinta verde menta.",
+          "Nadie más tenía acceso al nivel menos cuatro, ni siquiera el equipo de seguridad nocturna. Más inquietante aún era que las correcciones empleaban un símbolo matricial que Salas apenas había propuesto en un borrador mental nunca escrito.",
+          "Al revisar las cámaras de vacío, los sensores mostraron que el interferómetro había sostenido coherencia macroscópica durante cuatro segundos más de lo previsto por la teoría estándar."
+        ]
+      },
+      {
+        "numero": 2,
+        "titulo": "Ramas convergentes",
+        "tiempo": "11 min",
+        "bitacora": "Bitácora de Coherencia // Experimento #108",
+        "parrafos": [
+          "Durante tres semanas, cada medición nocturna producía una pequeña discrepancia en el archivo digital local: una palabra cambiada en un correo guardado, un libro en un estante distinto, una anotación adicional en la tabla de constantes.",
+          "Cuando finalmente logró establecer un protocolo de mensajes binarios usando la fase de los fotones individuales, la respuesta llegó en menos de un segundo: «No somos copias. Somos el mismo cálculo evaluado en ramas vecinas»."
+        ]
+      },
+      {
+        "numero": 3,
+        "titulo": "La biblioteca común",
+        "tiempo": "10 min",
+        "bitacora": "Epílogo // Archivo Compartido",
+        "parrafos": [
+          "Antes de sellar definitivamente la cámara de interferometría para evitar la decoherencia térmica del edificio, ambas versiones del laboratorio intercambiaron un índice completo de sus descubrimientos y relatos pendientes.",
+          "El resultado fue un manuscrito híbrido que ningún autor individual habría podido completar por sí solo en una sola línea temporal."
+        ]
+      }
+    ]
+  }
+]

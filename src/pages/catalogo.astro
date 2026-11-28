@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CatalogoInteractivo from '../components/CatalogoInteractivo.astro';
+import type { Libro } from '../components/BookCard.astro';
+import librosData from '../data/libros.json';
+
+const libros = librosData as Libro[];
+---
+
+<BaseLayout
+  title="Catálogo | Archivo Estelar Sci-Fi"
+  description="Explora todas las novelas y crónicas de ciencia ficción disponibles para lectura directa en el navegador."
+  currentPath="/catalogo/"
+>
+  <section class="catalog-page">
+    <div class="container">
+      <header class="catalog-header">
+        <span class="badge">Archivo completo · {libros.length} volúmenes</span>
+        <h1 class="catalog-title heading-balance">Biblioteca de Ciencia Ficción</h1>
+        <p class="catalog-subtitle body-pretty">
+          Filtra por subgénero o busca por título y autor. Cada volumen se abre al instante en el
+          lector integrado del navegador sin cargas de servidor.
+        </p>
+      </header>
+
+      <CatalogoInteractivo libros={libros} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .catalog-page {
+    padding-block: var(--space-12) var(--space-20);
+    background-color: var(--color-oscuro-panel);
+  }
+
+  .catalog-header {
+    margin-bottom: var(--space-8);
+    max-width: 46rem;
+  }
+
+  .catalog-title {
+    margin: var(--space-3) 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.12;
+    color: var(--color-texto-principal);
+  }
+
+  .catalog-subtitle {
+    margin: 0;
+    font-size: 1.02rem;
+    color: var(--color-texto-secundario);
+  }
+</style>

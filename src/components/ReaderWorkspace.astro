@@ -1,0 +1,756 @@
+---
+import type { Libro } from './BookCard.astro';
+
+interface Props {
+  libro: Libro;
+  otrosLibros: Libro[];
+}
+
+const { libro, otrosLibros } = Astro.props;
+---
+
+<section class="reader-shell" data-reader-shell data-book-id={libro.id}>
+  <div class="container reader-header">
+    <nav class="breadcrumb" aria-label="Ruta de lectura">
+      <a href="/">Inicio</a>
+      <span>/</span>
+      <a href="/catalogo/">Catálogo</a>
+      <span>/</span>
+      <span aria-current="page">{libro.tituloCorto}</span>
+    </nav>
+
+    <div class="book-banner">
+      <img
+        src={libro.portada}
+        alt={`Portada de ${libro.titulo}`}
+        width="120"
+        height="168"
+        class="banner-cover"
+      />
+      <div class="banner-info">
+        <div class="banner-badges">
+          <span class="badge">{libro.genero}</span>
+          <span class="badge badge-muted">{libro.licencia}</span>
+          <span class="badge badge-muted">#{libro.codigoArchivo}</span>
+        </div>
+        <h1 class="banner-title font-lectura heading-balance">{libro.titulo}</h1>
+        <p class="banner-author">
+          por <strong>{libro.autor}</strong> · {libro.paginas} páginas · {libro.tiempoLectura}
+        </p>
+        <p class="banner-synopsis body-pretty">{libro.sinopsis}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container reader-layout">
+    <aside class="chapter-sidebar" aria-label="Índice de capítulos">
+      <div class="sidebar-card">
+        <div class="sidebar-head">
+          <h2>Capítulos</h2>
+          <span class="chapter-count">{libro.capitulos.length} secciones</span>
+        </div>
+
+        <ol class="chapter-list">
+          {
+            libro.capitulos.map((cap, idx) => (
+              <li>
+                <button
+                  type="button"
+                  class:list={['chapter-btn', { 'is-active': idx === 0 }]}
+                  data-chapter-trigger={idx}
+                >
+                  <span class="chapter-num">Capítulo {cap.numero}</span>
+                  <strong class="chapter-name">{cap.titulo}</strong>
+                  <small class="chapter-time">{cap.tiempo} de lectura</small>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="local-save-note">
+          <span>Tu progreso y ajustes se guardan localmente en este navegador.</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="reader-stage theme-burdeos" data-reader-stage>
+      <div class="reader-toolbar" role="region" aria-label="Controles del lector">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Tipografía</span>
+          <div class="segmented">
+            <button type="button" class="seg-btn is-active" data-font="georgia">Georgia</button>
+            <button type="button" class="seg-btn" data-font="inter">Inter</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="toolbar-label">Tamaño</span>
+          <div class="size-controls">
+            <button type="button" class="icon-btn" data-size-dec aria-label="Reducir tamaño de texto">
+              A-
+            </button>
+            <span class="size-value" data-size-label>18px</span>
+            <button type="button" class="icon-btn" data-size-inc aria-label="Aumentar tamaño de texto">
+              A+
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="toolbar-label">Tema</span>
+          <div class="segmented">
+            <button type="button" class="seg-btn is-active" data-theme="theme-burdeos">Burdeos</button>
+            <button type="button" class="seg-btn" data-theme="theme-oscuro">Oscuro</button>
+            <button type="button" class="seg-btn" data-theme="theme-claro">Papel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" data-progress-fill style="width: 33%"></div>
+      </div>
+
+      <div class="chapters-container">
+        {
+          libro.capitulos.map((cap, idx) => (
+            <article class="chapter-article" data-chapter-panel={idx} hidden={idx !== 0}>
+              <header class="chapter-head">
+                <p class="chapter-log">{cap.bitacora}</p>
+                <h2 class="chapter-heading font-lectura">
+                  Capítulo {cap.numero}: {cap.titulo}
+                </h2>
+              </header>
+
+              <div class="chapter-prose font-georgia" data-prose>
+                {cap.parrafos.map((parrafo) => <p class="body-pretty">{parrafo}</p>)}
+              </div>
+
+              <footer class="chapter-footer">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  data-prev-chapter
+                  disabled={idx === 0}
+                >
+                  ← Capítulo anterior
+                </button>
+                <span class="chapter-indicator">
+                  Sección {idx + 1} de {libro.capitulos.length}
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-mint"
+                  data-next-chapter
+                  disabled={idx === libro.capitulos.length - 1}
+                >
+                  Siguiente capítulo →
+                </button>
+              </footer>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="container related-section">
+    <h2 class="related-title">Seguir explorando la biblioteca</h2>
+    <div class="related-grid">
+      {
+        otrosLibros.map((item) => (
+          <a href={`/leer/${item.id}/`} class="related-card">
+            <img src={item.portada} alt={`Portada de ${item.titulo}`} width="72" height="100" />
+            <div>
+              <span class="related-genre">{item.genero}</span>
+              <strong class="font-lectura">{item.tituloCorto}</strong>
+              <small>{item.autor}</small>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const shell = document.querySelector<HTMLElement>('[data-reader-shell]');
+  if (shell) {
+    const bookId = shell.dataset.bookId ?? 'libro';
+    const stage = shell.querySelector<HTMLElement>('[data-reader-stage]');
+    const triggers = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-chapter-trigger]'));
+    const panels = Array.from(shell.querySelectorAll<HTMLElement>('[data-chapter-panel]'));
+    const progressFill = shell.querySelector<HTMLElement>('[data-progress-fill]');
+    const fontBtns = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-font]'));
+    const themeBtns = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-theme]'));
+    const decBtn = shell.querySelector<HTMLButtonElement>('[data-size-dec]');
+    const incBtn = shell.querySelector<HTMLButtonElement>('[data-size-inc]');
+    const sizeLabel = shell.querySelector<HTMLElement>('[data-size-label]');
+    const proses = Array.from(shell.querySelectorAll<HTMLElement>('[data-prose]'));
+
+    const storageKey = `archivo-estelar-reader:${bookId}`;
+    const prefsKey = 'archivo-estelar-reader-prefs';
+
+    let currentChapter = 0;
+    let fontSize = 18;
+    let fontMode: 'georgia' | 'inter' = 'georgia';
+    let themeMode = 'theme-burdeos';
+
+    try {
+      const savedBook = localStorage.getItem(storageKey);
+      if (savedBook) {
+        const parsed = JSON.parse(savedBook);
+        if (typeof parsed.chapter === 'number' && parsed.chapter >= 0 && parsed.chapter < panels.length) {
+          currentChapter = parsed.chapter;
+        }
+      }
+      const savedPrefs = localStorage.getItem(prefsKey);
+      if (savedPrefs) {
+        const prefs = JSON.parse(savedPrefs);
+        if (typeof prefs.fontSize === 'number') fontSize = Math.min(23, Math.max(15, prefs.fontSize));
+        if (prefs.fontMode === 'inter' || prefs.fontMode === 'georgia') fontMode = prefs.fontMode;
+        if (
+          prefs.themeMode === 'theme-burdeos' ||
+          prefs.themeMode === 'theme-oscuro' ||
+          prefs.themeMode === 'theme-claro'
+        ) {
+          themeMode = prefs.themeMode;
+        }
+      }
+    } catch {
+      // Ignorar si localStorage no está disponible
+    }
+
+    const persist = () => {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ chapter: currentChapter }));
+        localStorage.setItem(prefsKey, JSON.stringify({ fontSize, fontMode, themeMode }));
+      } catch {
+        // Ignorar errores de almacenamiento
+      }
+    };
+
+    const renderChapter = (idx: number, scrollTop = false) => {
+      currentChapter = Math.max(0, Math.min(panels.length - 1, idx));
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== currentChapter;
+      });
+      triggers.forEach((btn, i) => {
+        btn.classList.toggle('is-active', i === currentChapter);
+      });
+      if (progressFill && panels.length > 0) {
+        const pct = Math.round(((currentChapter + 1) / panels.length) * 100);
+        progressFill.style.width = `${pct}%`;
+      }
+      persist();
+      if (scrollTop && stage) {
+        stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    const applyTypography = () => {
+      for (const prose of proses) {
+        prose.style.fontSize = `${fontSize}px`;
+        prose.classList.toggle('font-georgia', fontMode === 'georgia');
+        prose.classList.toggle('font-inter', fontMode === 'inter');
+      }
+      if (sizeLabel) sizeLabel.textContent = `${fontSize}px`;
+      fontBtns.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.font === fontMode);
+      });
+      persist();
+    };
+
+    const applyTheme = () => {
+      if (!stage) return;
+      stage.classList.remove('theme-burdeos', 'theme-oscuro', 'theme-claro');
+      stage.classList.add(themeMode);
+      themeBtns.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.theme === themeMode);
+      });
+      persist();
+    };
+
+    triggers.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.chapterTrigger ?? 0);
+        renderChapter(idx, true);
+      });
+    });
+
+    shell.querySelectorAll('[data-prev-chapter]').forEach((btn) => {
+      btn.addEventListener('click', () => renderChapter(currentChapter - 1, true));
+    });
+
+    shell.querySelectorAll('[data-next-chapter]').forEach((btn) => {
+      btn.addEventListener('click', () => renderChapter(currentChapter + 1, true));
+    });
+
+    fontBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        fontMode = btn.dataset.font === 'inter' ? 'inter' : 'georgia';
+        applyTypography();
+      });
+    });
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        themeMode = btn.dataset.theme ?? 'theme-burdeos';
+        applyTheme();
+      });
+    });
+
+    decBtn?.addEventListener('click', () => {
+      fontSize = Math.max(15, fontSize - 1);
+      applyTypography();
+    });
+
+    incBtn?.addEventListener('click', () => {
+      fontSize = Math.min(23, fontSize + 1);
+      applyTypography();
+    });
+
+    renderChapter(currentChapter, false);
+    applyTypography();
+    applyTheme();
+  }
+</script>
+
+<style>
+  .reader-shell {
+    padding-block: var(--space-8) var(--space-16);
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.85rem;
+    color: var(--color-texto-atenuado);
+    margin-bottom: var(--space-6);
+  }
+
+  .breadcrumb a:hover {
+    color: var(--color-menta-brillante);
+  }
+
+  .book-banner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-oscuro-superficie);
+    border: 1px solid var(--color-borde-sutil);
+    margin-bottom: var(--space-8);
+    align-items: center;
+  }
+
+  @media (max-width: 639px) {
+    .book-banner {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .banner-cover {
+    width: 7.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-borde-menta);
+    box-shadow: var(--shadow-card);
+  }
+
+  .banner-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .banner-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .banner-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    line-height: 1.2;
+    color: var(--color-texto-principal);
+  }
+
+  .banner-author {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--color-menta-principal);
+  }
+
+  .banner-synopsis {
+    margin: 0;
+    max-width: 68ch;
+    font-size: 0.94rem;
+    color: var(--color-texto-secundario);
+  }
+
+  .reader-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .reader-layout {
+      grid-template-columns: 18.5rem 1fr;
+    }
+  }
+
+  .sidebar-card {
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-oscuro-superficie);
+    border: 1px solid var(--color-borde-sutil);
+  }
+
+  .sidebar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: var(--space-4);
+  }
+
+  .sidebar-head h2 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--color-texto-principal);
+  }
+
+  .chapter-count {
+    font-size: 0.78rem;
+    color: var(--color-menta-principal);
+  }
+
+  .chapter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .chapter-btn {
+    width: 100%;
+    text-align: left;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background-color: var(--color-oscuro-panel);
+    border: 1px solid var(--color-borde-sutil);
+    color: var(--color-texto-secundario);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    cursor: pointer;
+    transition: border-color 220ms var(--ease-editorial), background-color 220ms var(--ease-editorial);
+  }
+
+  .chapter-btn:hover {
+    border-color: var(--color-menta-principal);
+  }
+
+  .chapter-btn.is-active {
+    background-color: var(--color-burdeos-intenso);
+    border-color: var(--color-menta-brillante);
+    color: var(--color-texto-principal);
+  }
+
+  .chapter-num {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-menta-brillante);
+    font-weight: 600;
+  }
+
+  .chapter-name {
+    font-size: 0.9rem;
+    line-height: 1.3;
+  }
+
+  .chapter-time {
+    font-size: 0.76rem;
+    color: var(--color-texto-atenuado);
+  }
+
+  .local-save-note {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-borde-sutil);
+    font-size: 0.78rem;
+    color: var(--color-texto-atenuado);
+  }
+
+  .reader-stage {
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-borde-sutil);
+    overflow: hidden;
+    box-shadow: var(--shadow-elevated);
+    transition: background-color 260ms var(--ease-editorial), color 260ms var(--ease-editorial);
+  }
+
+  .reader-stage.theme-burdeos {
+    background-color: var(--color-burdeos-base);
+    color: var(--color-texto-principal);
+  }
+
+  .reader-stage.theme-oscuro {
+    background-color: var(--color-oscuro-abismo);
+    color: #f3e8ee;
+  }
+
+  .reader-stage.theme-claro {
+    background-color: #f5efe9;
+    color: #2b031c;
+  }
+
+  .reader-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-6);
+    background-color: var(--color-oscuro-superficie);
+    border-bottom: 1px solid var(--color-borde-sutil);
+    color: var(--color-texto-principal);
+  }
+
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .toolbar-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-texto-atenuado);
+  }
+
+  .segmented {
+    display: inline-flex;
+    padding: 0.2rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-oscuro-panel);
+    border: 1px solid var(--color-borde-sutil);
+  }
+
+  .seg-btn,
+  .icon-btn {
+    border: 0;
+    background: transparent;
+    color: var(--color-texto-secundario);
+    padding: 0.35rem 0.65rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .seg-btn.is-active {
+    background-color: var(--color-menta-brillante);
+    color: var(--color-oscuro-abismo);
+  }
+
+  .size-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0.15rem 0.35rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-oscuro-panel);
+    border: 1px solid var(--color-borde-sutil);
+  }
+
+  .icon-btn:hover {
+    color: var(--color-menta-brillante);
+  }
+
+  .size-value {
+    min-width: 2.75rem;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-menta-brillante);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 3px;
+    background-color: rgba(163, 139, 143, 0.2);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background-color: var(--color-menta-brillante);
+    transition: width 320ms var(--ease-editorial);
+  }
+
+  .chapters-container {
+    padding: var(--space-8) var(--space-6);
+  }
+
+  @media (min-width: 768px) {
+    .chapters-container {
+      padding: var(--space-12) var(--space-12);
+    }
+  }
+
+  .chapter-article {
+    max-width: 65ch;
+    margin-inline: auto;
+  }
+
+  .chapter-head {
+    margin-bottom: var(--space-8);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid rgba(163, 139, 143, 0.25);
+  }
+
+  .chapter-log {
+    margin: 0 0 var(--space-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-menta-principal);
+  }
+
+  .theme-claro .chapter-log {
+    color: #00552d;
+  }
+
+  .chapter-heading {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    line-height: 1.25;
+  }
+
+  .chapter-prose {
+    line-height: 1.82;
+  }
+
+  .chapter-prose.font-georgia {
+    font-family: var(--font-lectura);
+  }
+
+  .chapter-prose.font-inter {
+    font-family: var(--font-ui);
+  }
+
+  .chapter-prose p {
+    margin: 0 0 1.4em;
+  }
+
+  .chapter-prose p:first-of-type::first-letter {
+    float: left;
+    font-family: var(--font-lectura);
+    font-size: 3.1em;
+    line-height: 0.88;
+    padding-right: 0.14em;
+    font-weight: 700;
+    color: var(--color-menta-brillante);
+  }
+
+  .theme-claro .chapter-prose p:first-of-type::first-letter {
+    color: #5c0029;
+  }
+
+  .chapter-footer {
+    margin-top: var(--space-10);
+    padding-top: var(--space-6);
+    border-top: 1px solid rgba(163, 139, 143, 0.25);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .chapter-footer button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .chapter-indicator {
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+
+  .related-section {
+    margin-top: var(--space-16);
+  }
+
+  .related-title {
+    margin: 0 0 var(--space-6);
+    font-size: 1.35rem;
+    color: var(--color-texto-principal);
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 768px) {
+    .related-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .related-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-oscuro-superficie);
+    border: 1px solid var(--color-borde-sutil);
+    transition: border-color 220ms var(--ease-editorial), transform 220ms var(--ease-editorial);
+  }
+
+  .related-card:hover {
+    border-color: var(--color-borde-menta);
+    transform: translateY(-2px);
+  }
+
+  .related-card img {
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+  }
+
+  .related-card div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .related-genre {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-menta-principal);
+    font-weight: 600;
+  }
+
+  .related-card strong {
+    font-size: 1rem;
+    color: var(--color-texto-principal);
+  }
+
+  .related-card small {
+    font-size: 0.82rem;
+    color: var(--color-texto-atenuado);
+  }
+</style>

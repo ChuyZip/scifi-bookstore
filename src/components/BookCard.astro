@@ -1,0 +1,211 @@
+---
+export interface Capitulo {
+  numero: number;
+  titulo: string;
+  tiempo: string;
+  bitacora: string;
+  parrafos: string[];
+}
+
+export interface Libro {
+  id: string;
+  titulo: string;
+  tituloCorto: string;
+  subtitulo: string;
+  autor: string;
+  genero: string;
+  generoSlug: string;
+  anio: number;
+  paginas: number;
+  tiempoLectura: string;
+  rigorCientifico: number;
+  idioma: string;
+  licencia: string;
+  codigoArchivo: string;
+  valoracion: number;
+  destacado: boolean;
+  portada: string;
+  sinopsis: string;
+  etiquetas: string[];
+  capitulos: Capitulo[];
+}
+
+interface Props {
+  libro: Libro;
+}
+
+const { libro } = Astro.props;
+---
+
+<article
+  class="book-card"
+  data-genero={libro.generoSlug}
+  data-valoracion={libro.valoracion}
+  data-paginas={libro.paginas}
+  data-busqueda={`${libro.titulo} ${libro.autor} ${libro.genero} ${libro.etiquetas.join(' ')}`.toLowerCase()}
+>
+  <a href={`/leer/${libro.id}/`} class="cover-link" aria-label={`Abrir ${libro.titulo} en el lector`}>
+    <img
+      src={libro.portada}
+      alt={`Portada de ${libro.titulo} por ${libro.autor}`}
+      width="400"
+      height="560"
+      loading="lazy"
+      class="book-cover"
+    />
+    <span class="cover-code">#{libro.codigoArchivo}</span>
+  </a>
+
+  <div class="card-body">
+    <div class="card-meta">
+      <span class="badge">{libro.genero}</span>
+      <span class="rating" title="Valoración de lectores">★ {libro.valoracion.toFixed(1)}</span>
+    </div>
+
+    <h3 class="card-title font-lectura">
+      <a href={`/leer/${libro.id}/`}>{libro.titulo}</a>
+    </h3>
+
+    <p class="card-author">por {libro.autor} · {libro.anio}</p>
+
+    <p class="card-synopsis body-pretty">{libro.sinopsis}</p>
+
+    <div class="card-stats">
+      <span>{libro.paginas} págs.</span>
+      <span>•</span>
+      <span>{libro.tiempoLectura}</span>
+      <span>•</span>
+      <span>{libro.capitulos.length} capítulos</span>
+    </div>
+
+    <div class="card-actions">
+      <a href={`/leer/${libro.id}/`} class="btn btn-primary card-cta">
+        <img src="/iconos/libro.svg" alt="" width="16" height="16" />
+        <span>Leer en el navegador</span>
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .book-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-burdeos-base);
+    border: 1px solid var(--color-borde-sutil);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition:
+      transform 320ms var(--ease-editorial),
+      border-color 320ms var(--ease-editorial),
+      box-shadow 320ms var(--ease-editorial);
+  }
+
+  .book-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-borde-menta);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .cover-link {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 7;
+    background-color: var(--color-oscuro-profundo);
+    overflow: hidden;
+  }
+
+  .book-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 500ms var(--ease-editorial);
+  }
+
+  .book-card:hover .book-cover {
+    transform: scale(1.03);
+  }
+
+  .cover-code {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-full);
+    background-color: rgba(20, 2, 13, 0.85);
+    border: 1px solid var(--color-borde-sutil);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-menta-brillante);
+  }
+
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-6);
+    gap: var(--space-3);
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .rating {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-menta-brillante);
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: var(--color-texto-principal);
+  }
+
+  .card-title a:hover {
+    color: var(--color-menta-brillante);
+  }
+
+  .card-author {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-menta-principal);
+  }
+
+  .card-synopsis {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--color-texto-secundario);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-stats {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.8rem;
+    color: var(--color-texto-atenuado);
+  }
+
+  .card-actions {
+    padding-top: var(--space-2);
+  }
+
+  .card-cta {
+    width: 100%;
+  }
+</style>

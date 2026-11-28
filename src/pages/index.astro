@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import TaglineReveal from '../components/TaglineReveal.astro';
+import BookCard, { type Libro } from '../components/BookCard.astro';
+import librosData from '../data/libros.json';
+
+const libros = librosData as Libro[];
+const destacados = libros.filter((libro) => libro.destacado);
+---
+
+<BaseLayout
+  title="Archivo Estelar | Biblioteca estática de ciencia ficción"
+  description="Biblioteca estática generada con Astro para leer obras de ciencia ficción directamente en el navegador."
+  currentPath="/"
+>
+  <Hero destacados={destacados} />
+
+  <section class="featured-section reveal">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="badge">Selección del archivo</span>
+          <h2 class="section-title">Obras destacadas para leer hoy</h2>
+        </div>
+        <a href="/catalogo/" class="btn btn-secondary">Ver catálogo completo ({libros.length})</a>
+      </div>
+
+      <div class="featured-grid">
+        {destacados.slice(0, 3).map((libro) => <BookCard libro={libro} />)}
+      </div>
+    </div>
+  </section>
+
+  <TaglineReveal />
+
+  <section class="pillars-section reveal">
+    <div class="container">
+      <div class="pillars-header">
+        <span class="badge badge-muted">Sin backend · Generado con Astro</span>
+        <h2 class="section-title heading-balance">Diseñado para lectura prolongada en navegador</h2>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="pillar-card">
+          <h3>Sitio 100% estático</h3>
+          <p class="body-pretty">
+            Cada obra, portada y capítulo se compila a HTML estático en <code>dist/</code>, listo
+            para servirse desde cualquier CDN o alojamiento sin servidor.
+          </p>
+        </article>
+
+        <article class="pillar-card">
+          <h3>Tipografía editorial dual</h3>
+          <p class="body-pretty">
+            Inter estructura la navegación y los metadatos técnicos, mientras Georgia ofrece una
+            lectura reposada en el visor de capítulos.
+          </p>
+        </article>
+
+        <article class="pillar-card">
+          <h3>Progreso local inmediato</h3>
+          <p class="body-pretty">
+            Cambia entre temas burdeos, oscuro o papel, ajusta el tamaño de fuente y retoma tu
+            capítulo exacto gracias al almacenamiento local del navegador.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .featured-section {
+    padding-block: var(--space-16);
+    background-color: var(--color-oscuro-panel);
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+  }
+
+  .section-title {
+    margin: var(--space-3) 0 0;
+    font-size: clamp(1.5rem, 3vw, 2.15rem);
+    line-height: 1.2;
+    color: var(--color-texto-principal);
+  }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 640px) {
+    .featured-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .featured-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .pillars-section {
+    padding-block: var(--space-16);
+    background-color: var(--color-oscuro-profundo);
+  }
+
+  .pillars-header {
+    margin-bottom: var(--space-8);
+    max-width: 44rem;
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 768px) {
+    .pillars-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .pillar-card {
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-burdeos-base);
+    border: 1px solid var(--color-borde-sutil);
+  }
+
+  .pillar-card h3 {
+    margin: 0 0 var(--space-3);
+    font-size: 1.125rem;
+    color: var(--color-menta-brillante);
+  }
+
+  .pillar-card p {
+    margin: 0;
+    font-size: 0.94rem;
+    color: var(--color-texto-secundario);
+  }
+
+  .pillar-card code {
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-oscuro-abismo);
+    color: var(--color-menta-brillante);
+    font-size: 0.85em;
+  }
+</style>

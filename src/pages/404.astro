@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Sector no encontrado | Archivo Estelar"
+  description="La ruta solicitada no existe en este archivo estático."
+  currentPath="/404"
+>
+  <section class="not-found">
+    <div class="container not-found-box">
+      <span class="badge">Error 404 · Señal perdida</span>
+      <h1 class="heading-balance">Estas coordenadas no figuran en el archivo</h1>
+      <p class="body-pretty">
+        La página o volumen que buscas no está disponible en esta ruta. Puedes regresar al inicio o
+        explorar el catálogo completo de obras.
+      </p>
+      <div class="not-found-actions">
+        <a href="/" class="btn btn-mint">Volver al inicio</a>
+        <a href="/catalogo/" class="btn btn-secondary">Ir al catálogo</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: var(--space-20);
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .not-found-box {
+    max-width: 38rem;
+    text-align: center;
+    padding: var(--space-10);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-oscuro-superficie);
+    border: 1px solid var(--color-borde-sutil);
+  }
+
+  .not-found-box h1 {
+    margin: var(--space-4) 0 var(--space-3);
+    font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+    line-height: 1.2;
+  }
+
+  .not-found-box p {
+    margin: 0 0 var(--space-6);
+    color: var(--color-texto-secundario);
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+</style>
