@@ -23,6 +23,8 @@ export interface Libro {
   licencia: string;
   codigoArchivo: string;
   valoracion: number;
+  /** Número de reseñas que respaldan la valoración. */
+  resenas?: number;
   destacado: boolean;
   /** Activa la insignia "Más leído esta semana" en la tarjeta. */
   masLeidoSemana?: boolean;
@@ -47,6 +49,7 @@ const { libro, masLeido, parrafosPreview = 2 } = Astro.props;
 
 const mostrarMasLeido = masLeido ?? libro.masLeidoSemana ?? false;
 const urlLector = `/leer/${libro.id}/`;
+const urlFicha = `/libros/${libro.id}/`;
 const idPreview = `preview-${libro.id}`;
 const capituloPreview = libro.capitulos[0];
 const fragmento = capituloPreview?.parrafos.slice(0, parrafosPreview) ?? [];
@@ -83,7 +86,7 @@ const valoracion = libro.valoracion.toFixed(1);
     </div>
 
     <h3 class="card-title font-lectura">
-      <a href={urlLector}>{libro.titulo}</a>
+      <a href={urlFicha}>{libro.titulo}</a>
     </h3>
 
     <p class="card-author">por {libro.autor} · {libro.anio}</p>
