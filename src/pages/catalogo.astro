@@ -1,4 +1,6 @@
 ---
+
+
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CatalogoInteractivo from '../components/CatalogoInteractivo.astro';
 import type { Libro } from '../components/BookCard.astro';
@@ -22,6 +24,7 @@ const libros = librosData as Libro[];
           lector integrado del navegador sin cargas de servidor.
         </p>
       </header>
+
 
       <CatalogoInteractivo libros={libros} />
     </div>
