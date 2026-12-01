@@ -74,23 +74,23 @@ const { libro, otrosLibros } = Astro.props;
       </div>
     </aside>
 
-    <div class="reader-stage theme-burdeos" data-reader-stage>
+    <div class="reader-stage" data-reader-stage data-theme="dark" data-font="serif" data-size="18">
       <div class="reader-toolbar" role="region" aria-label="Controles del lector">
         <div class="toolbar-group">
           <span class="toolbar-label">Tipografía</span>
-          <div class="segmented">
-            <button type="button" class="seg-btn is-active" data-font="georgia">Georgia</button>
-            <button type="button" class="seg-btn" data-font="inter">Inter</button>
+          <div class="segmented" role="group" aria-label="Tipografía de lectura">
+            <button type="button" class="seg-btn is-active" data-font="serif" aria-pressed="true">Serif</button>
+            <button type="button" class="seg-btn" data-font="sans" aria-pressed="false">Sans</button>
           </div>
         </div>
 
         <div class="toolbar-group">
           <span class="toolbar-label">Tamaño</span>
-          <div class="size-controls">
+          <div class="size-controls" role="group" aria-label="Tamaño de letra">
             <button type="button" class="icon-btn" data-size-dec aria-label="Reducir tamaño de texto">
               A-
             </button>
-            <span class="size-value" data-size-label>18px</span>
+            <span class="size-value" data-size-label aria-live="polite">18px</span>
             <button type="button" class="icon-btn" data-size-inc aria-label="Aumentar tamaño de texto">
               A+
             </button>
@@ -99,10 +99,10 @@ const { libro, otrosLibros } = Astro.props;
 
         <div class="toolbar-group">
           <span class="toolbar-label">Tema</span>
-          <div class="segmented">
-            <button type="button" class="seg-btn is-active" data-theme="theme-burdeos">Burdeos</button>
-            <button type="button" class="seg-btn" data-theme="theme-oscuro">Oscuro</button>
-            <button type="button" class="seg-btn" data-theme="theme-claro">Papel</button>
+          <div class="segmented" role="group" aria-label="Modo de color">
+            <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Oscuro</button>
+            <button type="button" class="seg-btn" data-theme="sepia" aria-pressed="false">Sepia</button>
+            <button type="button" class="seg-btn" data-theme="oled" aria-pressed="false">OLED</button>
           </div>
         </div>
       </div>
@@ -186,15 +186,14 @@ const { libro, otrosLibros } = Astro.props;
     const decBtn = shell.querySelector<HTMLButtonElement>('[data-size-dec]');
     const incBtn = shell.querySelector<HTMLButtonElement>('[data-size-inc]');
     const sizeLabel = shell.querySelector<HTMLElement>('[data-size-label]');
-    const proses = Array.from(shell.querySelectorAll<HTMLElement>('[data-prose]'));
 
     const storageKey = `archivo-estelar-reader:${bookId}`;
     const prefsKey = 'archivo-estelar-reader-prefs';
 
     let currentChapter = 0;
     let fontSize = 18;
-    let fontMode: 'georgia' | 'inter' = 'georgia';
-    let themeMode = 'theme-burdeos';
+    let fontMode: 'serif' | 'sans' = 'serif';
+    let themeMode: 'dark' | 'sepia' | 'oled' = 'dark';
 
     try {
       const savedBook = localStorage.getItem(storageKey);
@@ -208,14 +207,11 @@ const { libro, otrosLibros } = Astro.props;
       if (savedPrefs) {
         const prefs = JSON.parse(savedPrefs);
         if (typeof prefs.fontSize === 'number') fontSize = Math.min(23, Math.max(15, prefs.fontSize));
-        if (prefs.fontMode === 'inter' || prefs.fontMode === 'georgia') fontMode = prefs.fontMode;
-        if (
-          prefs.themeMode === 'theme-burdeos' ||
-          prefs.themeMode === 'theme-oscuro' ||
-          prefs.themeMode === 'theme-claro'
-        ) {
-          themeMode = prefs.themeMode;
-        }
+        if (prefs.fontMode === 'serif' || prefs.fontMode === 'georgia') fontMode = 'serif';
+        if (prefs.fontMode === 'sans' || prefs.fontMode === 'inter') fontMode = 'sans';
+        if (prefs.themeMode === 'dark' || prefs.themeMode === 'theme-burdeos') themeMode = 'dark';
+        if (prefs.themeMode === 'sepia' || prefs.themeMode === 'theme-claro') themeMode = 'sepia';
+        if (prefs.themeMode === 'oled' || prefs.themeMode === 'theme-oscuro') themeMode = 'oled';
       }
     } catch {
       // Ignorar si localStorage no está disponible
@@ -249,24 +245,26 @@ const { libro, otrosLibros } = Astro.props;
     };
 
     const applyTypography = () => {
-      for (const prose of proses) {
-        prose.style.fontSize = `${fontSize}px`;
-        prose.classList.toggle('font-georgia', fontMode === 'georgia');
-        prose.classList.toggle('font-inter', fontMode === 'inter');
-      }
+      if (!stage) return;
+      stage.dataset.font = fontMode;
+      stage.dataset.size = String(fontSize);
+      stage.style.setProperty('--reader-font-size', `${fontSize}px`);
       if (sizeLabel) sizeLabel.textContent = `${fontSize}px`;
       fontBtns.forEach((btn) => {
         btn.classList.toggle('is-active', btn.dataset.font === fontMode);
+        btn.setAttribute('aria-pressed', String(btn.dataset.font === fontMode));
       });
+      if (decBtn) decBtn.disabled = fontSize <= 15;
+      if (incBtn) incBtn.disabled = fontSize >= 23;
       persist();
     };
 
     const applyTheme = () => {
       if (!stage) return;
-      stage.classList.remove('theme-burdeos', 'theme-oscuro', 'theme-claro');
-      stage.classList.add(themeMode);
+      stage.dataset.theme = themeMode;
       themeBtns.forEach((btn) => {
         btn.classList.toggle('is-active', btn.dataset.theme === themeMode);
+        btn.setAttribute('aria-pressed', String(btn.dataset.theme === themeMode));
       });
       persist();
     };
@@ -288,14 +286,17 @@ const { libro, otrosLibros } = Astro.props;
 
     fontBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        fontMode = btn.dataset.font === 'inter' ? 'inter' : 'georgia';
+        fontMode = btn.dataset.font === 'sans' ? 'sans' : 'serif';
         applyTypography();
       });
     });
 
     themeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        themeMode = btn.dataset.theme ?? 'theme-burdeos';
+        const selectedTheme = btn.dataset.theme;
+        if (selectedTheme === 'dark' || selectedTheme === 'sepia' || selectedTheme === 'oled') {
+          themeMode = selectedTheme;
+        }
         applyTheme();
       });
     });
@@ -491,26 +492,55 @@ const { libro, otrosLibros } = Astro.props;
   }
 
   .reader-stage {
+    --reader-background: #14020d;
+    --reader-foreground: #f3e8ee;
+    --reader-toolbar-background: #1d0313;
+    --reader-control-background: #240017;
+    --reader-control-foreground: #dbc0c5;
+    --reader-muted: #c9b8bf;
+    --reader-accent: #a8f3bd;
+    --reader-accent-foreground: #14020d;
+    --reader-border: rgba(163, 139, 143, 0.35);
+    --reader-progress-track: rgba(163, 139, 143, 0.2);
+    --reader-font-family: var(--font-lectura);
+    --reader-font-size: 18px;
     border-radius: var(--radius-xl);
-    border: 1px solid var(--color-borde-sutil);
+    border: 1px solid var(--reader-border);
     overflow: hidden;
     box-shadow: var(--shadow-elevated);
     transition: background-color 260ms var(--ease-editorial), color 260ms var(--ease-editorial);
+    background-color: var(--reader-background);
+    color: var(--reader-foreground);
   }
 
-  .reader-stage.theme-burdeos {
-    background-color: var(--color-burdeos-base);
-    color: var(--color-texto-principal);
+  .reader-stage[data-theme='sepia'] {
+    --reader-background: #f4ecd8;
+    --reader-foreground: #43342a;
+    --reader-toolbar-background: #e7dcc1;
+    --reader-control-background: #ded2b8;
+    --reader-control-foreground: #514235;
+    --reader-muted: #645648;
+    --reader-accent: #6a442c;
+    --reader-accent-foreground: #fffaf0;
+    --reader-border: rgba(67, 52, 42, 0.24);
+    --reader-progress-track: rgba(67, 52, 42, 0.18);
   }
 
-  .reader-stage.theme-oscuro {
-    background-color: var(--color-oscuro-abismo);
-    color: #f3e8ee;
+  .reader-stage[data-theme='oled'] {
+    --reader-background: #000;
+    --reader-foreground: #f5f5f5;
+    --reader-toolbar-background: #0a0a0a;
+    --reader-control-background: #151515;
+    --reader-control-foreground: #d6d6d6;
+    --reader-muted: #b8b8b8;
+    --reader-accent: #a8f3bd;
+    --reader-accent-foreground: #000;
+    --reader-border: rgba(255, 255, 255, 0.2);
+    --reader-progress-track: rgba(255, 255, 255, 0.16);
   }
 
-  .reader-stage.theme-claro {
-    background-color: #f5efe9;
-    color: #2b031c;
+  .reader-stage[data-font='sans'] {
+    --reader-font-family: var(--font-ui);
   }
 
   .reader-toolbar {
@@ -520,9 +550,9 @@ const { libro, otrosLibros } = Astro.props;
     justify-content: space-between;
     gap: var(--space-4);
     padding: var(--space-4) var(--space-6);
-    background-color: var(--color-oscuro-superficie);
-    border-bottom: 1px solid var(--color-borde-sutil);
-    color: var(--color-texto-principal);
+    background-color: var(--reader-toolbar-background);
+    border-bottom: 1px solid var(--reader-border);
+    color: var(--reader-foreground);
   }
 
   .toolbar-group {
@@ -535,22 +565,22 @@ const { libro, otrosLibros } = Astro.props;
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--color-texto-atenuado);
+    color: var(--reader-muted);
   }
 
   .segmented {
     display: inline-flex;
     padding: 0.2rem;
     border-radius: var(--radius-md);
-    background-color: var(--color-oscuro-panel);
-    border: 1px solid var(--color-borde-sutil);
+    background-color: var(--reader-control-background);
+    border: 1px solid var(--reader-border);
   }
 
   .seg-btn,
   .icon-btn {
     border: 0;
     background: transparent;
-    color: var(--color-texto-secundario);
+    color: var(--reader-control-foreground);
     padding: 0.35rem 0.65rem;
     border-radius: var(--radius-sm);
     font-size: 0.8rem;
@@ -559,8 +589,8 @@ const { libro, otrosLibros } = Astro.props;
   }
 
   .seg-btn.is-active {
-    background-color: var(--color-menta-brillante);
-    color: var(--color-oscuro-abismo);
+    background-color: var(--reader-accent);
+    color: var(--reader-accent-foreground);
   }
 
   .size-controls {
@@ -569,12 +599,17 @@ const { libro, otrosLibros } = Astro.props;
     gap: var(--space-1);
     padding: 0.15rem 0.35rem;
     border-radius: var(--radius-md);
-    background-color: var(--color-oscuro-panel);
-    border: 1px solid var(--color-borde-sutil);
+    background-color: var(--reader-control-background);
+    border: 1px solid var(--reader-border);
   }
 
   .icon-btn:hover {
-    color: var(--color-menta-brillante);
+    color: var(--reader-accent);
+  }
+
+  .icon-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
   .size-value {
@@ -582,18 +617,18 @@ const { libro, otrosLibros } = Astro.props;
     text-align: center;
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--color-menta-brillante);
+    color: var(--reader-accent);
   }
 
   .progress-track {
     width: 100%;
     height: 3px;
-    background-color: rgba(163, 139, 143, 0.2);
+    background-color: var(--reader-progress-track);
   }
 
   .progress-fill {
     height: 100%;
-    background-color: var(--color-menta-brillante);
+    background-color: var(--reader-accent);
     transition: width 320ms var(--ease-editorial);
   }
 
@@ -615,7 +650,7 @@ const { libro, otrosLibros } = Astro.props;
   .chapter-head {
     margin-bottom: var(--space-8);
     padding-bottom: var(--space-6);
-    border-bottom: 1px solid rgba(163, 139, 143, 0.25);
+    border-bottom: 1px solid var(--reader-border);
   }
 
   .chapter-log {
@@ -623,11 +658,7 @@ const { libro, otrosLibros } = Astro.props;
     font-size: 0.8rem;
     font-weight: 600;
     letter-spacing: 0.04em;
-    color: var(--color-menta-principal);
-  }
-
-  .theme-claro .chapter-log {
-    color: #00552d;
+    color: var(--reader-accent);
   }
 
   .chapter-heading {
@@ -637,15 +668,9 @@ const { libro, otrosLibros } = Astro.props;
   }
 
   .chapter-prose {
+    font-family: var(--reader-font-family);
+    font-size: var(--reader-font-size);
     line-height: 1.82;
-  }
-
-  .chapter-prose.font-georgia {
-    font-family: var(--font-lectura);
-  }
-
-  .chapter-prose.font-inter {
-    font-family: var(--font-ui);
   }
 
   .chapter-prose p {
@@ -659,22 +684,39 @@ const { libro, otrosLibros } = Astro.props;
     line-height: 0.88;
     padding-right: 0.14em;
     font-weight: 700;
-    color: var(--color-menta-brillante);
-  }
-
-  .theme-claro .chapter-prose p:first-of-type::first-letter {
-    color: #5c0029;
+    color: var(--reader-accent);
   }
 
   .chapter-footer {
     margin-top: var(--space-10);
     padding-top: var(--space-6);
-    border-top: 1px solid rgba(163, 139, 143, 0.25);
+    border-top: 1px solid var(--reader-border);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
+  }
+
+  .chapter-footer .btn-secondary {
+    background-color: var(--reader-control-background);
+    border-color: var(--reader-border);
+    color: var(--reader-control-foreground);
+  }
+
+  .chapter-footer .btn-secondary:hover:not(:disabled) {
+    border-color: var(--reader-accent);
+    color: var(--reader-accent);
+  }
+
+  .chapter-footer .btn-mint {
+    background-color: var(--reader-accent);
+    border-color: var(--reader-accent);
+    color: var(--reader-accent-foreground);
+  }
+
+  .chapter-footer .btn-mint:hover:not(:disabled) {
+    filter: brightness(0.92);
   }
 
   .chapter-footer button:disabled {
