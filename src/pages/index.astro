@@ -4,9 +4,23 @@ import Hero from '../components/Hero.astro';
 import TaglineReveal from '../components/TaglineReveal.astro';
 import BookCard, { type Libro } from '../components/BookCard.astro';
 import librosData from '../data/libros.json';
+import FiltroDestacados from '../components/FiltroDestacados.jsx';
 
 const libros = librosData as Libro[];
 const destacados = libros.filter((libro) => libro.destacado);
+const categoriasBase = [
+  { slug: 'space-opera', nombre: 'Space Opera' },
+  { slug: 'cyberpunk', nombre: 'Cyberpunk' },
+  { slug: 'hard-scifi', nombre: 'Hard Sci-Fi' },
+  { slug: 'primer-contacto', nombre: 'Primer Contacto' },
+];
+const categorias = [
+  { slug: 'todos', nombre: 'Todos', total: destacados.length },
+  ...categoriasBase.map((cat) => ({
+    ...cat,
+    total: destacados.filter((libro) => libro.generoSlug === cat.slug).length,
+  })),
+];
 ---
 
 <BaseLayout
