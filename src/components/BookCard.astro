@@ -24,17 +24,33 @@ export interface Libro {
   codigoArchivo: string;
   valoracion: number;
   destacado: boolean;
+  /** Activa la insignia "Más leído esta semana" en la tarjeta. */
+  masLeidoSemana?: boolean;
   portada: string;
   sinopsis: string;
   etiquetas: string[];
   capitulos: Capitulo[];
 }
 
-interface Props {
+export interface Props {
   libro: Libro;
+  /** Fuerza (true/false) la insignia "Más leído esta semana"; si se omite se usa libro.masLeidoSemana. */
+  masLeido?: boolean;
+  /** Número de párrafos del primer capítulo que se muestran en la previsualización. */
+  parrafosPreview?: number;
 }
 
-const { libro } = Astro.props;
+const ETIQUETA_ACCESO = 'Acceso íntegro · Gratuito';
+const ETIQUETA_MAS_LEIDO = 'Más leído esta semana';
+
+const { libro, masLeido, parrafosPreview = 2 } = Astro.props;
+
+const mostrarMasLeido = masLeido ?? libro.masLeidoSemana ?? false;
+const urlLector = `/leer/${libro.id}/`;
+const idPreview = `preview-${libro.id}`;
+const capituloPreview = libro.capitulos[0];
+const fragmento = capituloPreview?.parrafos.slice(0, parrafosPreview) ?? [];
+const valoracion = libro.valoracion.toFixed(1);
 ---
 
 <article
@@ -42,9 +58,10 @@ const { libro } = Astro.props;
   data-genero={libro.generoSlug}
   data-valoracion={libro.valoracion}
   data-paginas={libro.paginas}
+  data-mas-leido={mostrarMasLeido ? 'true' : undefined}
   data-busqueda={`${libro.titulo} ${libro.autor} ${libro.genero} ${libro.etiquetas.join(' ')}`.toLowerCase()}
 >
-  <a href={`/leer/${libro.id}/`} class="cover-link" aria-label={`Abrir ${libro.titulo} en el lector`}>
+  <a href={urlLector} class="cover-link" aria-label={`Abrir ${libro.titulo} en el lector`}>
     <img
       src={libro.portada}
       alt={`Portada de ${libro.titulo} por ${libro.autor}`}
@@ -53,39 +70,111 @@ const { libro } = Astro.props;
       loading="lazy"
       class="book-cover"
     />
+    {mostrarMasLeido && <span class="badge-mas-leido">🔥 {ETIQUETA_MAS_LEIDO}</span>}
     <span class="cover-code">#{libro.codigoArchivo}</span>
   </a>
 
   <div class="card-body">
     <div class="card-meta">
       <span class="badge">{libro.genero}</span>
-      <span class="rating" title="Valoración de lectores">★ {libro.valoracion.toFixed(1)}</span>
+      <span class="rating" title="Valoración de lectores" aria-label={`Valoración: ${valoracion} de 5`}>
+        ★ {valoracion}
+      </span>
     </div>
 
     <h3 class="card-title font-lectura">
-      <a href={`/leer/${libro.id}/`}>{libro.titulo}</a>
+      <a href={urlLector}>{libro.titulo}</a>
     </h3>
 
     <p class="card-author">por {libro.autor} · {libro.anio}</p>
+
+    <span class="access-tag">{ETIQUETA_ACCESO}</span>
 
     <p class="card-synopsis body-pretty">{libro.sinopsis}</p>
 
     <div class="card-stats">
       <span>{libro.paginas} págs.</span>
-      <span>•</span>
+      <span aria-hidden="true">•</span>
       <span>{libro.tiempoLectura}</span>
-      <span>•</span>
+      <span aria-hidden="true">•</span>
       <span>{libro.capitulos.length} capítulos</span>
     </div>
 
     <div class="card-actions">
-      <a href={`/leer/${libro.id}/`} class="btn btn-primary card-cta">
+      <a href={urlLector} class="btn btn-primary">
         <img src="/iconos/libro.svg" alt="" width="16" height="16" />
-        <span>Leer en el navegador</span>
+        <span>Leer</span>
       </a>
+      <button
+        type="button"
+        class="btn btn-secondary"
+        data-preview-open={idPreview}
+        aria-haspopup="dialog"
+        disabled={!capituloPreview}
+      >
+        Previsualizar
+      </button>
     </div>
   </div>
+
+  {
+    capituloPreview && (
+      <dialog id={idPreview} class="preview-dialog" aria-labelledby={`${idPreview}-titulo`}>
+        <div class="preview-inner">
+          <header class="preview-header">
+            <div>
+              <p class="preview-kicker">Previsualización · {capituloPreview.titulo}</p>
+              <h4 id={`${idPreview}-titulo`} class="preview-title font-lectura">
+                {libro.titulo}
+              </h4>
+              <p class="preview-author">por {libro.autor}</p>
+            </div>
+            <button type="button" class="preview-close" data-preview-close aria-label="Cerrar previsualización">
+              ✕
+            </button>
+          </header>
+
+          <p class="preview-bitacora">{capituloPreview.bitacora}</p>
+          <div class="preview-text font-lectura">
+            {fragmento.map((parrafo) => <p>{parrafo}</p>)}
+          </div>
+
+          <footer class="preview-actions">
+            <span class="access-tag">{ETIQUETA_ACCESO}</span>
+            <a href={urlLector} class="btn btn-mint">
+              Seguir leyendo
+            </a>
+          </footer>
+        </div>
+      </dialog>
+    )
+  }
 </article>
+
+<script>
+  // Un solo listener delegado para todas las tarjetas de la página.
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
+
+    const opener = target.closest<HTMLButtonElement>('[data-preview-open]');
+    if (opener) {
+      const dialog = document.getElementById(opener.dataset.previewOpen ?? '');
+      if (dialog instanceof HTMLDialogElement) dialog.showModal();
+      return;
+    }
+
+    if (target.closest('[data-preview-close]')) {
+      target.closest('dialog')?.close();
+      return;
+    }
+
+    // Clic en el fondo (fuera del contenido) cierra el diálogo.
+    if (target instanceof HTMLDialogElement && target.classList.contains('preview-dialog')) {
+      target.close();
+    }
+  });
+</script>
 
 <style>
   .book-card {
@@ -125,6 +214,20 @@ const { libro } = Astro.props;
 
   .book-card:hover .book-cover {
     transform: scale(1.03);
+  }
+
+  .badge-mas-leido {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-menta-brillante);
+    color: var(--color-oscuro-abismo);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 14px rgba(20, 2, 13, 0.45);
   }
 
   .cover-code {
@@ -179,6 +282,17 @@ const { libro } = Astro.props;
     color: var(--color-menta-principal);
   }
 
+  .access-tag {
+    align-self: flex-start;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--color-borde-menta);
+    background-color: rgba(0, 85, 45, 0.25);
+    color: var(--color-aqua-clara);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
   .card-synopsis {
     margin: 0;
     font-size: 0.9rem;
@@ -203,9 +317,112 @@ const { libro } = Astro.props;
 
   .card-actions {
     padding-top: var(--space-2);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
   }
 
-  .card-cta {
-    width: 100%;
+  .card-actions .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Previsualización */
+  .preview-dialog {
+    width: min(640px, calc(100vw - 2rem));
+    max-height: min(80vh, 720px);
+    padding: 0;
+    border: 1px solid var(--color-borde-menta);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-oscuro-superficie);
+    color: var(--color-texto-principal);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .preview-dialog::backdrop {
+    background-color: rgba(20, 2, 13, 0.75);
+    backdrop-filter: blur(4px);
+  }
+
+  .preview-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+  }
+
+  .preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .preview-kicker {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-menta-principal);
+  }
+
+  .preview-title {
+    margin: var(--space-1) 0 0;
+    font-size: 1.4rem;
+    line-height: 1.25;
+  }
+
+  .preview-author {
+    margin: var(--space-1) 0 0;
+    font-size: 0.875rem;
+    color: var(--color-texto-secundario);
+  }
+
+  .preview-close {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-borde-sutil);
+    background: transparent;
+    color: var(--color-texto-secundario);
+    cursor: pointer;
+  }
+
+  .preview-close:hover {
+    border-color: var(--color-menta-principal);
+    color: var(--color-menta-brillante);
+  }
+
+  .preview-bitacora {
+    margin: 0;
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--color-texto-atenuado);
+  }
+
+  .preview-text p {
+    margin: 0 0 var(--space-3);
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--color-texto-secundario);
+  }
+
+  .preview-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-borde-sutil);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book-card,
+    .book-cover {
+      transition: none;
+    }
   }
 </style>
