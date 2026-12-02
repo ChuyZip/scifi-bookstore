@@ -1,3 +1,4 @@
+STRO
 ---
 import PreviewModal from './PreviewModal.jsx';
 
@@ -7,8 +8,12 @@ export interface Capitulo {
   tiempo: string;
   bitacora: string;
   parrafos: string[];
+  /** Si es true, el capítulo aparece en el índice con candado y no se renderiza su texto. */
+  bloqueado?: boolean;
+  /** Texto de estado que se muestra junto al candado. */
+  estado?: string;
 }
-
+ 
 export interface Libro {
   id: string;
   titulo: string;
@@ -25,8 +30,6 @@ export interface Libro {
   licencia: string;
   codigoArchivo: string;
   valoracion: number;
-  /** Número de reseñas que respaldan la valoración. */
-  resenas?: number;
   destacado: boolean;
   /** Activa la insignia "Más leído esta semana" en la tarjeta. */
   masLeidoSemana?: boolean;
@@ -41,9 +44,12 @@ export interface Libro {
   etiquetas: string[];
   capitulos: Capitulo[];
 }
-
-export interface Props {
+ 
+interface Props {
   libro: Libro;
+}
+ 
+const { libro } = Astro.props;
   /** Fuerza (true/false) la insignia "Más leído esta semana"; si se omite se usa libro.masLeidoSemana. */
   masLeido?: boolean;
 }
@@ -59,17 +65,16 @@ const urlFicha = `/libros/${libro.id}/`;
 const capituloPreview = libro.capitulos[0];
 const valoracion = libro.valoracion.toFixed(1);
 ---
-
+ 
 <article
   class="book-card"
   data-id={libro.id}
   data-genero={libro.generoSlug}
   data-valoracion={libro.valoracion}
   data-paginas={libro.paginas}
-  data-mas-leido={mostrarMasLeido ? 'true' : undefined}
   data-busqueda={`${libro.titulo} ${libro.autor} ${libro.genero} ${libro.etiquetas.join(' ')}`.toLowerCase()}
 >
-  <a href={urlLector} class="cover-link" aria-label={`Abrir ${libro.titulo} en el lector`}>
+  <a href={`/leer/${libro.id}/`} class="cover-link" aria-label={`Abrir ${libro.titulo} en el lector`}>
     <img
       src={libro.portada}
       alt={`Portada de ${libro.titulo} por ${libro.autor}`}
@@ -78,41 +83,40 @@ const valoracion = libro.valoracion.toFixed(1);
       loading="lazy"
       class="book-cover"
     />
-    {mostrarMasLeido && <span class="badge-mas-leido">🔥 {ETIQUETA_MAS_LEIDO}</span>}
     <span class="cover-code">#{libro.codigoArchivo}</span>
   </a>
-
+ 
   <div class="card-body">
     <div class="card-meta">
       <span class="badge">{libro.genero}</span>
-      <span class="rating" title="Valoración de lectores" aria-label={`Valoración: ${valoracion} de 5`}>
-        ★ {valoracion}
-      </span>
+      <span class="rating" title="Valoración de lectores">★ {libro.valoracion.toFixed(1)}</span>
     </div>
-
+ 
     <h3 class="card-title font-lectura">
-      <a href={urlFicha}>{libro.titulo}</a>
+      <a href={`/leer/${libro.id}/`}>{libro.titulo}</a>
     </h3>
-
+ 
     <p class="card-author">por {libro.autor} · {libro.anio}</p>
-
-    <span class="access-tag">{ETIQUETA_ACCESO}</span>
-
+ 
     <p class="card-synopsis body-pretty">{libro.sinopsis}</p>
-
+ 
     <div class="card-stats">
       <span>{libro.paginas} págs.</span>
-      <span aria-hidden="true">•</span>
+      <span>•</span>
       <span>{libro.tiempoLectura}</span>
-      <span aria-hidden="true">•</span>
+      <span>•</span>
       <span>{libro.capitulos.length} capítulos</span>
     </div>
-
+ 
     <div class="card-actions">
-      <a href={urlLector} class="btn btn-primary">
+      <a href={`/leer/${libro.id}/`} class="btn btn-primary card-cta">
         <img src="/iconos/libro.svg" alt="" width="16" height="16" />
-        <span>Leer</span>
+        <span>Leer en el navegador</span>
       </a>
+    </div>
+  </div>
+</article>
+ 
       {capituloPreview && (
         <PreviewModal
           client:visible
@@ -141,13 +145,13 @@ const valoracion = libro.valoracion.toFixed(1);
       border-color 320ms var(--ease-editorial),
       box-shadow 320ms var(--ease-editorial);
   }
-
+ 
   .book-card:hover {
     transform: translateY(-4px);
     border-color: var(--color-borde-menta);
     box-shadow: var(--shadow-elevated);
   }
-
+ 
   .cover-link {
     position: relative;
     display: block;
@@ -155,32 +159,18 @@ const valoracion = libro.valoracion.toFixed(1);
     background-color: var(--color-oscuro-profundo);
     overflow: hidden;
   }
-
+ 
   .book-cover {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 500ms var(--ease-editorial);
   }
-
+ 
   .book-card:hover .book-cover {
     transform: scale(1.03);
   }
-
-  .badge-mas-leido {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    padding: 0.3rem 0.7rem;
-    border-radius: var(--radius-full);
-    background-color: var(--color-menta-brillante);
-    color: var(--color-oscuro-abismo);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    box-shadow: 0 4px 14px rgba(20, 2, 13, 0.45);
-  }
-
+ 
   .cover-code {
     position: absolute;
     right: var(--space-3);
@@ -193,7 +183,7 @@ const valoracion = libro.valoracion.toFixed(1);
     font-weight: 600;
     color: var(--color-menta-brillante);
   }
-
+ 
   .card-body {
     flex: 1;
     display: flex;
@@ -201,49 +191,38 @@ const valoracion = libro.valoracion.toFixed(1);
     padding: var(--space-6);
     gap: var(--space-3);
   }
-
+ 
   .card-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
   }
-
+ 
   .rating {
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--color-menta-brillante);
   }
-
+ 
   .card-title {
     margin: 0;
     font-size: 1.25rem;
     line-height: 1.3;
     color: var(--color-texto-principal);
   }
-
+ 
   .card-title a:hover {
     color: var(--color-menta-brillante);
   }
-
+ 
   .card-author {
     margin: 0;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--color-menta-principal);
   }
-
-  .access-tag {
-    align-self: flex-start;
-    padding: 0.2rem 0.6rem;
-    border-radius: var(--radius-sm);
-    border: 1px dashed var(--color-borde-menta);
-    background-color: rgba(0, 85, 45, 0.25);
-    color: var(--color-aqua-clara);
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
-
+ 
   .card-synopsis {
     margin: 0;
     font-size: 0.9rem;
@@ -254,7 +233,7 @@ const valoracion = libro.valoracion.toFixed(1);
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-
+ 
   .card-stats {
     margin-top: auto;
     padding-top: var(--space-2);
@@ -265,10 +244,14 @@ const valoracion = libro.valoracion.toFixed(1);
     font-size: 0.8rem;
     color: var(--color-texto-atenuado);
   }
-
+ 
   .card-actions {
     display: flex;
     padding-top: var(--space-2);
+  }
+ 
+  .card-cta {
+    width: 100%;
     gap: var(--space-2);
   }
 
@@ -288,3 +271,4 @@ const valoracion = libro.valoracion.toFixed(1);
     }
   }
 </style>
+ 
