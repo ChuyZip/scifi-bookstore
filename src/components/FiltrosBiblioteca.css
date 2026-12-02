@@ -1,0 +1,170 @@
+/* Estilos de la isla FiltrosBiblioteca. Usan los tokens de src/styles/global.css */
+
+.filtros {
+  align-self: start;
+}
+
+/* Botón para plegar el panel: solo se ve en pantallas pequeñas */
+.filtros-toggle {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-burdeos-base);
+  border: 1px solid var(--color-borde-sutil);
+  color: var(--color-texto-principal);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.filtros-panel {
+  display: none;
+  margin-top: var(--space-3);
+}
+
+.filtros-panel.is-open {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .filtros {
+    position: sticky;
+    top: var(--space-6);
+  }
+
+  .filtros-toggle {
+    display: none;
+  }
+
+  .filtros-panel,
+  .filtros-panel.is-open {
+    display: block;
+    margin-top: 0;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+  }
+}
+
+.filtros-panel {
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-oscuro-superficie);
+  border: 1px solid var(--color-borde-sutil);
+}
+
+.filtros-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.filtros-title {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--color-texto-principal);
+}
+
+.filtros-limpiar {
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-md);
+  background: transparent;
+  border: 1px solid var(--color-borde-sutil);
+  color: var(--color-menta-brillante);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 220ms var(--ease-editorial);
+}
+
+.filtros-limpiar:hover:not(:disabled) {
+  border-color: var(--color-menta-brillante);
+}
+
+.filtros-limpiar:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Etiquetas removibles de filtros activos */
+.filtros-activos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.filtros-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-menta-brillante);
+  border: 1px solid var(--color-menta-brillante);
+  color: var(--color-oscuro-abismo);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 220ms var(--ease-editorial);
+}
+
+.filtros-etiqueta:hover {
+  background-color: var(--color-menta-principal);
+}
+
+.filtros-grupo {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+.filtros-grupo legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-menta-principal);
+}
+
+.filtros-opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.3rem 0;
+  font-size: 0.9rem;
+  color: var(--color-texto-secundario);
+  cursor: pointer;
+}
+
+.filtros-opcion input {
+  accent-color: var(--color-menta-brillante);
+}
+
+.filtros-opcion:hover {
+  color: var(--color-menta-brillante);
+}
+
+.filtros-opcion-texto {
+  flex: 1;
+}
+
+.filtros-count {
+  font-size: 0.78rem;
+  color: var(--color-texto-atenuado);
+}
+
+.filtros-opcion.is-vacia {
+  opacity: 0.45;
+}
+
+/* Tarjeta oculta por el panel de filtros (las demás reglas de la tarjeta no cambian) */
+.book-card[data-panel-oculto='true'] {
+  display: none;
+}

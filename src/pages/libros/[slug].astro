@@ -1,0 +1,551 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { Libro } from '../../components/BookCard.astro';
+import librosData from '../../data/libros.json';
+import { esLicenciaAbierta } from '../../lib/libroMarkdown';
+
+// Una ficha por libro, generada en build time: /libros/<slug>/
+export function getStaticPaths() {
+  return (librosData as Libro[]).map((libro) => ({
+    params: { slug: libro.id },
+    props: { libro },
+  }));
+}
+
+interface Props {
+  libro: Libro;
+}
+
+const { libro } = Astro.props;
+
+const FORMATO_LECTOR = 'Lector web · Markdown';
+const urlLector = `/leer/${libro.id}/`;
+const urlMarkdown = `/libros/${libro.id}.md`;
+const abierto = esLicenciaAbierta(libro.licencia);
+const valoracion = libro.valoracion.toFixed(1);
+const resenas = (libro.resenas ?? 0).toLocaleString('es-MX');
+const relacionados = (libro.relaciones ?? [])
+  .map((id) => (librosData as Libro[]).find((obra) => obra.id === id))
+  .filter(
+    (obra): obra is Libro =>
+      Boolean(obra) &&
+      obra?.universoId === libro.universoId &&
+      obra?.id !== libro.id,
+  );
+
+const metadatos = [
+  { etiqueta: 'Publicación', valor: String(libro.anio) },
+  { etiqueta: 'Licencia', valor: libro.licencia },
+  { etiqueta: 'Idioma', valor: libro.idioma },
+  { etiqueta: 'Formato lector', valor: FORMATO_LECTOR },
+];
+---
+
+<BaseLayout
+  title={`${libro.tituloCorto} · Ficha | Archivo Estelar`}
+  description={libro.sinopsis}
+  currentPath="/catalogo/"
+>
+  <section class="ficha">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <a href="/catalogo/">Catálogo</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{libro.tituloCorto}</span>
+      </nav>
+
+      <div class="ficha-grid">
+        <figure class="ficha-portada">
+          <img
+            src={libro.portada}
+            alt={`Portada de ${libro.titulo} por ${libro.autor}`}
+            width="400"
+            height="560"
+          />
+          <figcaption>#{libro.codigoArchivo}</figcaption>
+        </figure>
+
+        <div class="ficha-info">
+          <ul class="ficha-etiquetas" aria-label="Etiquetas">
+            <li class="badge">{libro.genero}</li>
+            {abierto && <li class="badge badge-abierto">Abierto</li>}
+            {libro.etiquetas.map((etiqueta) => <li class="badge badge-muted">{etiqueta}</li>)}
+          </ul>
+
+          <h1 class="ficha-titulo font-lectura heading-balance">{libro.titulo}</h1>
+          <p class="ficha-subtitulo">{libro.subtitulo}</p>
+          <p class="ficha-autor">por <strong>{libro.autor}</strong></p>
+
+          <p class="ficha-valoracion" aria-label={`Valoración ${valoracion} de 5 con ${resenas} reseñas`}>
+            <span class="estrellas" aria-hidden="true">★</span>
+            <strong>{valoracion}</strong>
+            <span class="resenas">· {resenas} reseñas</span>
+          </p>
+
+          <div class="ficha-sinopsis">
+            <h2>Sinopsis</h2>
+            <p class="body-pretty">{libro.sinopsis}</p>
+          </div>
+
+          <dl class="ficha-metadatos">
+            {
+              metadatos.map((m) => (
+                <div class="meta-card">
+                  <dt>{m.etiqueta}</dt>
+                  <dd>{m.valor}</dd>
+                </div>
+              ))
+            }
+          </dl>
+
+          <div class="ficha-acciones">
+            <a href={urlLector} class="btn btn-mint">
+              <img src="/iconos/libro.svg" alt="" width="16" height="16" />
+              Empezar a leer
+            </a>
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-biblioteca-toggle={libro.id}
+              aria-pressed="false"
+            >
+              <span data-biblioteca-label>Añadir a mi biblioteca</span>
+            </button>
+
+            <div class="descargas" role="group" aria-label="Descargar como EPUB o Markdown">
+              <span class="descargas-label">EPUB / Markdown</span>
+              <button type="button" class="btn btn-secondary btn-sm" disabled title="Próximamente">
+                EPUB
+              </button>
+              <a href={urlMarkdown} class="btn btn-secondary btn-sm" download={`${libro.id}.md`}>
+                Markdown
+              </a>
+            </div>
+          </div>
+
+          <p class="ficha-extra">
+            {libro.paginas} páginas · {libro.tiempoLectura} de lectura · {libro.capitulos.length} capítulos
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {relacionados.length > 0 && (
+      <section class="relatos-universo" aria-labelledby="relatos-universo-titulo">
+        <div class="relatos-cabecera">
+          <div>
+            <p class="relatos-kicker">Misma constelación narrativa</p>
+            <h2 id="relatos-universo-titulo">Relatos del mismo universo</h2>
+          </div>
+          <a href="/biblioteca/" class="relatos-catalogo">
+            Explorar catálogo entero
+          </a>
+        </div>
+
+        <div class="relatos-grid">
+          {relacionados.map((relato) => (
+            <article class="relato-card">
+              <a href={`/libros/${relato.id}/`} class="relato-portada" aria-label={`Ver ficha de ${relato.titulo}`}>
+                <img
+                  src={relato.portada}
+                  alt={`Portada de ${relato.titulo} por ${relato.autor}`}
+                  width="400"
+                  height="560"
+                  loading="lazy"
+                />
+              </a>
+              <div class="relato-info">
+                <span class="relato-etiqueta">{relato.tipoRelacion ?? 'Historia corta'}</span>
+                <h3>
+                  <a href={`/libros/${relato.id}/`}>{relato.tituloCorto}</a>
+                </h3>
+                <p class="relato-autor">por {relato.autor}</p>
+                <p class="relato-paginas">{relato.paginas} páginas</p>
+                <a href={`/leer/${relato.id}/`} class="btn btn-mint relato-leer">
+                  Leer tomo
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+  </section>
+</BaseLayout>
+
+<script>
+  const CLAVE = 'archivo-estelar:biblioteca';
+
+  function leer(): string[] {
+    try {
+      const datos = JSON.parse(localStorage.getItem(CLAVE) ?? '[]');
+      return Array.isArray(datos) ? datos : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function guardar(ids: string[]) {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(ids));
+    } catch {
+      // localStorage no disponible: el botón sigue funcionando solo en esta visita
+    }
+  }
+
+  for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-biblioteca-toggle]')) {
+    const id = boton.dataset.bibliotecaToggle ?? '';
+    const label = boton.querySelector('[data-biblioteca-label]');
+
+    const pintar = (guardado: boolean) => {
+      boton.setAttribute('aria-pressed', String(guardado));
+      boton.classList.toggle('is-guardado', guardado);
+      if (label) label.textContent = guardado ? '✓ En mi biblioteca' : 'Añadir a mi biblioteca';
+    };
+
+    pintar(leer().includes(id));
+
+    boton.addEventListener('click', () => {
+      const ids = leer();
+      const guardado = ids.includes(id);
+      const nuevos = guardado ? ids.filter((x) => x !== id) : [...ids, id];
+      guardar(nuevos);
+      pintar(!guardado);
+    });
+  }
+</script>
+
+<style>
+  .ficha {
+    padding-block: var(--space-10) var(--space-20);
+    background-color: var(--color-oscuro-panel);
+  }
+
+  .breadcrumb {
+    display: flex;
+    gap: var(--space-2);
+    margin-bottom: var(--space-8);
+    font-size: 0.875rem;
+    color: var(--color-texto-atenuado);
+  }
+
+  .breadcrumb a {
+    color: var(--color-menta-principal);
+  }
+
+  .breadcrumb a:hover {
+    color: var(--color-menta-brillante);
+  }
+
+  .ficha-grid {
+    display: grid;
+    gap: var(--space-10);
+  }
+
+  @media (min-width: 860px) {
+    .ficha-grid {
+      grid-template-columns: minmax(260px, 360px) 1fr;
+      align-items: start;
+    }
+  }
+
+  .ficha-portada {
+    position: relative;
+    margin: 0;
+    max-width: 360px;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--color-borde-sutil);
+    box-shadow: var(--shadow-elevated);
+    background-color: var(--color-oscuro-profundo);
+  }
+
+  @media (min-width: 860px) {
+    .ficha-portada {
+      position: sticky;
+      top: var(--space-8);
+    }
+  }
+
+  .ficha-portada img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 7;
+    object-fit: cover;
+  }
+
+  .ficha-portada figcaption {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-full);
+    background-color: rgba(20, 2, 13, 0.85);
+    border: 1px solid var(--color-borde-sutil);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-menta-brillante);
+  }
+
+  .ficha-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .ficha-etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .badge-abierto {
+    background-color: var(--color-menta-profunda);
+    color: var(--color-menta-brillante);
+  }
+
+  .ficha-titulo {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.12;
+    color: var(--color-texto-principal);
+  }
+
+  .ficha-subtitulo {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--color-aqua-perla);
+  }
+
+  .ficha-autor {
+    margin: 0;
+    color: var(--color-texto-secundario);
+  }
+
+  .ficha-autor strong {
+    color: var(--color-menta-principal);
+  }
+
+  .ficha-valoracion {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--color-texto-principal);
+  }
+
+  .estrellas {
+    color: var(--color-menta-brillante);
+  }
+
+  .resenas {
+    font-size: 0.9rem;
+    color: var(--color-texto-atenuado);
+  }
+
+  .ficha-sinopsis h2 {
+    margin: var(--space-2) 0 var(--space-2);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-menta-principal);
+  }
+
+  .ficha-sinopsis p {
+    margin: 0;
+    font-family: var(--font-lectura);
+    font-size: 1.08rem;
+    line-height: 1.7;
+    color: var(--color-texto-secundario);
+  }
+
+  .ficha-metadatos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-3);
+    margin: var(--space-2) 0 0;
+  }
+
+  .meta-card {
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-burdeos-base);
+    border: 1px solid var(--color-borde-sutil);
+  }
+
+  .meta-card dt {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-texto-atenuado);
+  }
+
+  .meta-card dd {
+    margin: var(--space-1) 0 0;
+    font-weight: 600;
+    color: var(--color-texto-principal);
+  }
+
+  .ficha-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .ficha-acciones .is-guardado {
+    border-color: var(--color-menta-principal);
+    color: var(--color-menta-brillante);
+  }
+
+  .descargas {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--color-borde-sutil);
+  }
+
+  .descargas-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-texto-atenuado);
+  }
+
+  .btn-sm {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .ficha-extra {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-texto-atenuado);
+  }
+
+  .relatos-universo {
+    margin-top: var(--space-16);
+    padding-top: var(--space-10);
+    border-top: 1px solid var(--color-borde-sutil);
+  }
+
+  .relatos-cabecera {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+
+  .relatos-kicker {
+    margin: 0 0 var(--space-2);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-menta-principal);
+  }
+
+  .relatos-cabecera h2 {
+    margin: 0;
+    font-family: var(--font-lectura);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .relatos-catalogo {
+    flex-shrink: 0;
+    color: var(--color-menta-brillante);
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+
+  .relatos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-5);
+  }
+
+  .relato-card {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-borde-sutil);
+    border-radius: var(--radius-xl);
+    background: var(--color-burdeos-base);
+  }
+
+  .relato-portada {
+    display: block;
+    min-height: 176px;
+    overflow: hidden;
+  }
+
+  .relato-portada img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .relato-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-4);
+  }
+
+  .relato-etiqueta {
+    padding: 0.18rem 0.52rem;
+    border-radius: var(--radius-full);
+    background: rgba(0, 85, 45, 0.35);
+    border: 1px solid var(--color-borde-menta);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--color-aqua-clara);
+  }
+
+  .relato-info h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.25;
+  }
+
+  .relato-autor,
+  .relato-paginas {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--color-texto-secundario);
+  }
+
+  .relato-leer {
+    margin-top: auto;
+  }
+
+  @media (max-width: 640px) {
+    .relatos-cabecera {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .relato-card {
+      grid-template-columns: 104px 1fr;
+    }
+  }
+</style>

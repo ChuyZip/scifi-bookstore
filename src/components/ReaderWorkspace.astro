@@ -1,5 +1,6 @@
 ---
 import type { Libro } from './BookCard.astro';
+import EndOfSample from './EndOfSample.astro';
 
 interface Props {
   libro: Libro;
@@ -7,6 +8,48 @@ interface Props {
 }
 
 const { libro, otrosLibros } = Astro.props;
+
+// El visor solo muestra capítulos desbloqueados; los bloqueados aparecen en el índice con candado.
+const abiertos = libro.capitulos.filter((cap) => !cap.bloqueado);
+
+// Paginación en build time: se agrupan párrafos hasta ~900 caracteres por página.
+const MAX_CARACTERES_PAGINA = 900;
+const paginar = (parrafos: string[]) => {
+  const grupos: string[][] = [];
+  let actual: string[] = [];
+  let largo = 0;
+  for (const parrafo of parrafos) {
+    if (actual.length > 0 && largo + parrafo.length > MAX_CARACTERES_PAGINA) {
+      grupos.push(actual);
+      actual = [];
+      largo = 0;
+    }
+    actual.push(parrafo);
+    largo += parrafo.length;
+  }
+  if (actual.length > 0) grupos.push(actual);
+  return grupos;
+};
+
+// Lista plana de páginas de la muestra, en orden de lectura.
+const paginas = abiertos.flatMap((cap, capIdx) => {
+  const grupos = paginar(cap.parrafos);
+  // Capítulo que sigue en el libro completo (puede estar bloqueado).
+  const siguiente = libro.capitulos[libro.capitulos.indexOf(cap) + 1];
+  return grupos.map((parrafos, n) => ({
+    cap,
+    capIdx,
+    parrafos,
+    siguiente,
+    esPrimera: n === 0,
+    // Solo la última página del último capítulo abierto cierra la muestra.
+    esFinMuestra: n === grupos.length - 1 && capIdx === abiertos.length - 1,
+  }));
+});
+const totalPaginas = paginas.length;
+
+// TODO: confirmar la ruta real del lector completo (o definir `lectorCompleto` en libros.json).
+const lectorCompletoHref = libro.lectorCompleto ?? `/leer/${libro.id}/completo/`;
 ---
 
 <section class="reader-shell" data-reader-shell data-book-id={libro.id}>
@@ -47,24 +90,53 @@ const { libro, otrosLibros } = Astro.props;
       <div class="sidebar-card">
         <div class="sidebar-head">
           <h2>Capítulos</h2>
-          <span class="chapter-count">{libro.capitulos.length} secciones</span>
+          <span class="chapter-count">{abiertos.length} de {libro.capitulos.length} capítulos</span>
         </div>
 
         <ol class="chapter-list">
           {
-            libro.capitulos.map((cap, idx) => (
-              <li>
-                <button
-                  type="button"
-                  class:list={['chapter-btn', { 'is-active': idx === 0 }]}
-                  data-chapter-trigger={idx}
-                >
-                  <span class="chapter-num">Capítulo {cap.numero}</span>
-                  <strong class="chapter-name">{cap.titulo}</strong>
-                  <small class="chapter-time">{cap.tiempo} de lectura</small>
-                </button>
-              </li>
-            ))
+            libro.capitulos.map((cap) => {
+              const idx = abiertos.indexOf(cap);
+              return cap.bloqueado ? (
+                <li>
+                  <button type="button" class="chapter-btn is-locked" aria-disabled="true">
+                    <span class="chapter-num">Capítulo {cap.numero}</span>
+                    <strong class="chapter-name">{cap.titulo}</strong>
+                    <small class="chapter-status">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="14"
+                        height="14"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect width="18" height="11" x="3" y="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                      </svg>
+                      Bloqueado · {cap.estado ?? 'No disponible en la muestra'}
+                    </small>
+                  </button>
+                </li>
+              ) : (
+                <li>
+                  <button
+                    type="button"
+                    class:list={['chapter-btn', { 'is-active': idx === 0 }]}
+                    aria-current={idx === 0 ? 'true' : undefined}
+                    data-chapter-trigger={idx}
+                  >
+                    <span class="chapter-num">Capítulo {cap.numero}</span>
+                    <strong class="chapter-name">{cap.titulo}</strong>
+                    <small class="chapter-time">{cap.tiempo} de lectura</small>
+                    <small class="chapter-now">En pantalla</small>
+                  </button>
+                </li>
+              );
+            })
           }
         </ol>
 
@@ -107,44 +179,77 @@ const { libro, otrosLibros } = Astro.props;
         </div>
       </div>
 
-      <div class="progress-track" aria-hidden="true">
-        <div class="progress-fill" data-progress-fill style="width: 33%"></div>
+      <div class="sample-progress">
+        <div
+          class="progress-track"
+          role="progressbar"
+          aria-label="Progreso de la muestra"
+          aria-valuemin="0"
+          aria-valuemax={totalPaginas}
+          aria-valuenow="1"
+          data-progress-bar
+        >
+          <div
+            class="progress-fill"
+            data-progress-fill
+            style={`width: ${Math.round(100 / totalPaginas)}%`}
+          >
+          </div>
+        </div>
+        <p class="progress-text" data-progress-text>
+          Progreso de la muestra: 1 de {totalPaginas} páginas
+        </p>
       </div>
 
       <div class="chapters-container">
         {
-          libro.capitulos.map((cap, idx) => (
-            <article class="chapter-article" data-chapter-panel={idx} hidden={idx !== 0}>
+          paginas.map((pagina, idx) => (
+            <article
+              class="chapter-article"
+              data-page-panel={idx}
+              data-chapter-index={pagina.capIdx}
+              hidden={idx !== 0}
+            >
               <header class="chapter-head">
-                <p class="chapter-log">{cap.bitacora}</p>
+                {pagina.esPrimera && <p class="chapter-log">{pagina.cap.bitacora}</p>}
                 <h2 class="chapter-heading font-lectura">
-                  Capítulo {cap.numero}: {cap.titulo}
+                  Capítulo {pagina.cap.numero}: {pagina.cap.titulo}
                 </h2>
               </header>
 
               <div class="chapter-prose font-georgia" data-prose>
-                {cap.parrafos.map((parrafo) => <p class="body-pretty">{parrafo}</p>)}
+                {pagina.parrafos.map((parrafo) => <p class="body-pretty">{parrafo}</p>)}
               </div>
+
+              {
+                pagina.esFinMuestra && (
+                  <EndOfSample
+                    capitulo={pagina.cap.numero}
+                    lectorCompletoHref={lectorCompletoHref}
+                    siguiente={pagina.siguiente}
+                  />
+                )
+              }
 
               <footer class="chapter-footer">
                 <button
                   type="button"
                   class="btn btn-secondary"
-                  data-prev-chapter
+                  data-prev-page
                   disabled={idx === 0}
                 >
-                  ← Capítulo anterior
+                  ← Anterior
                 </button>
                 <span class="chapter-indicator">
-                  Sección {idx + 1} de {libro.capitulos.length}
+                  Página {idx + 1} de {totalPaginas}
                 </span>
                 <button
                   type="button"
                   class="btn btn-mint"
-                  data-next-chapter
-                  disabled={idx === libro.capitulos.length - 1}
+                  data-next-page
+                  disabled={idx === totalPaginas - 1}
                 >
-                  Siguiente capítulo →
+                  Siguiente →
                 </button>
               </footer>
             </article>
@@ -179,8 +284,10 @@ const { libro, otrosLibros } = Astro.props;
     const bookId = shell.dataset.bookId ?? 'libro';
     const stage = shell.querySelector<HTMLElement>('[data-reader-stage]');
     const triggers = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-chapter-trigger]'));
-    const panels = Array.from(shell.querySelectorAll<HTMLElement>('[data-chapter-panel]'));
+    const panels = Array.from(shell.querySelectorAll<HTMLElement>('[data-page-panel]'));
     const progressFill = shell.querySelector<HTMLElement>('[data-progress-fill]');
+    const progressBar = shell.querySelector<HTMLElement>('[data-progress-bar]');
+    const progressText = shell.querySelector<HTMLElement>('[data-progress-text]');
     const fontBtns = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-font]'));
     const themeBtns = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-theme]'));
     const decBtn = shell.querySelector<HTMLButtonElement>('[data-size-dec]');
@@ -191,7 +298,8 @@ const { libro, otrosLibros } = Astro.props;
     const storageKey = `archivo-estelar-reader:${bookId}`;
     const prefsKey = 'archivo-estelar-reader-prefs';
 
-    let currentChapter = 0;
+    let currentPage = 0;
+    let reachedPage = 0; // página más avanzada vista: marca el progreso de la muestra
     let fontSize = 18;
     let fontMode: 'georgia' | 'inter' = 'georgia';
     let themeMode = 'theme-burdeos';
@@ -200,8 +308,16 @@ const { libro, otrosLibros } = Astro.props;
       const savedBook = localStorage.getItem(storageKey);
       if (savedBook) {
         const parsed = JSON.parse(savedBook);
-        if (typeof parsed.chapter === 'number' && parsed.chapter >= 0 && parsed.chapter < panels.length) {
-          currentChapter = parsed.chapter;
+        if (typeof parsed.page === 'number' && parsed.page >= 0 && parsed.page < panels.length) {
+          // Si ya terminó la muestra, vuelve a abrir desde el inicio (el progreso se conserva).
+          currentPage = parsed.page === panels.length - 1 ? 0 : parsed.page;
+        } else if (typeof parsed.chapter === 'number') {
+          // Compatibilidad con el formato anterior, que solo guardaba el capítulo.
+          const first = panels.findIndex((p) => Number(p.dataset.chapterIndex) === parsed.chapter);
+          if (first >= 0) currentPage = first;
+        }
+        if (typeof parsed.reached === 'number' && parsed.reached >= 0 && parsed.reached < panels.length) {
+          reachedPage = parsed.reached;
         }
       }
       const savedPrefs = localStorage.getItem(prefsKey);
@@ -223,25 +339,37 @@ const { libro, otrosLibros } = Astro.props;
 
     const persist = () => {
       try {
-        localStorage.setItem(storageKey, JSON.stringify({ chapter: currentChapter }));
+        localStorage.setItem(storageKey, JSON.stringify({ page: currentPage, reached: reachedPage }));
         localStorage.setItem(prefsKey, JSON.stringify({ fontSize, fontMode, themeMode }));
       } catch {
         // Ignorar errores de almacenamiento
       }
     };
 
-    const renderChapter = (idx: number, scrollTop = false) => {
-      currentChapter = Math.max(0, Math.min(panels.length - 1, idx));
+    const renderPage = (idx: number, scrollTop = false) => {
+      currentPage = Math.max(0, Math.min(panels.length - 1, idx));
+      reachedPage = Math.max(reachedPage, currentPage);
+      const chapterIndex = Number(panels[currentPage]?.dataset.chapterIndex ?? 0);
+
       panels.forEach((panel, i) => {
-        panel.hidden = i !== currentChapter;
+        panel.hidden = i !== currentPage;
       });
-      triggers.forEach((btn, i) => {
-        btn.classList.toggle('is-active', i === currentChapter);
+      triggers.forEach((btn) => {
+        const active = Number(btn.dataset.chapterTrigger) === chapterIndex;
+        btn.classList.toggle('is-active', active);
+        if (active) btn.setAttribute('aria-current', 'true');
+        else btn.removeAttribute('aria-current');
       });
+
+      const read = reachedPage + 1;
       if (progressFill && panels.length > 0) {
-        const pct = Math.round(((currentChapter + 1) / panels.length) * 100);
-        progressFill.style.width = `${pct}%`;
+        progressFill.style.width = `${Math.round((read / panels.length) * 100)}%`;
       }
+      progressBar?.setAttribute('aria-valuenow', String(read));
+      if (progressText) {
+        progressText.textContent = `Progreso de la muestra: ${read} de ${panels.length} páginas`;
+      }
+
       persist();
       if (scrollTop && stage) {
         stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -273,17 +401,27 @@ const { libro, otrosLibros } = Astro.props;
 
     triggers.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.chapterTrigger ?? 0);
-        renderChapter(idx, true);
+        const chapterIndex = Number(btn.dataset.chapterTrigger ?? 0);
+        const firstPage = panels.findIndex((p) => Number(p.dataset.chapterIndex) === chapterIndex);
+        if (firstPage >= 0) renderPage(firstPage, true);
       });
     });
 
-    shell.querySelectorAll('[data-prev-chapter]').forEach((btn) => {
-      btn.addEventListener('click', () => renderChapter(currentChapter - 1, true));
+    shell.querySelectorAll('[data-prev-page]').forEach((btn) => {
+      btn.addEventListener('click', () => renderPage(currentPage - 1, true));
     });
 
-    shell.querySelectorAll('[data-next-chapter]').forEach((btn) => {
-      btn.addEventListener('click', () => renderChapter(currentChapter + 1, true));
+    shell.querySelectorAll('[data-next-page]').forEach((btn) => {
+      btn.addEventListener('click', () => renderPage(currentPage + 1, true));
+    });
+
+    // "Siguiente fragmento": salta a la primera página del capítulo que sigue.
+    shell.querySelectorAll('[data-next-fragment]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextChapter = Number(panels[currentPage]?.dataset.chapterIndex ?? 0) + 1;
+        const firstPage = panels.findIndex((p) => Number(p.dataset.chapterIndex) === nextChapter);
+        if (firstPage >= 0) renderPage(firstPage, true);
+      });
     });
 
     fontBtns.forEach((btn) => {
@@ -310,7 +448,7 @@ const { libro, otrosLibros } = Astro.props;
       applyTypography();
     });
 
-    renderChapter(currentChapter, false);
+    renderPage(currentPage, false);
     applyTypography();
     applyTheme();
   }
@@ -752,5 +890,40 @@ const { libro, otrosLibros } = Astro.props;
   .related-card small {
     font-size: 0.82rem;
     color: var(--color-texto-atenuado);
+  }
+
+  .chapter-btn.is-locked {
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+
+  .chapter-btn.is-locked:hover {
+    border-color: var(--color-borde-sutil);
+  }
+
+  .chapter-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.76rem;
+    color: var(--color-texto-secundario);
+  }
+
+  .chapter-now {
+    display: none;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-menta-brillante);
+  }
+
+  .chapter-btn.is-active .chapter-now {
+    display: inline;
+  }
+
+  .progress-text {
+    margin: 0;
+    padding: var(--space-2) var(--space-6);
+    font-size: 0.78rem;
+    color: var(--color-texto-secundario);
   }
 </style>

@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import Navbar from '../components/Navbar.astro';
+import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
 interface Props {
@@ -63,7 +63,7 @@ const {
   <body>
     <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
-    <Navbar currentPath={currentPath} />
+    <Header currentPath={currentPath} />
 
     <main id="contenido-principal" class="site-main">
       <slot />

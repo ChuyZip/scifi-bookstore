@@ -4,9 +4,39 @@ import Hero from '../components/Hero.astro';
 import TaglineReveal from '../components/TaglineReveal.astro';
 import BookCard, { type Libro } from '../components/BookCard.astro';
 import librosData from '../data/libros.json';
+import FiltroDestacados from '../components/FiltroDestacados.jsx';
+import RecomendadorAleatorio from '../components/RecomendadorAleatorio.jsx';
+import Manifiesto from '../components/Manifiesto.astro';
 
 const libros = librosData as Libro[];
 const destacados = libros.filter((libro) => libro.destacado);
+const categoriasBase = [
+  { slug: 'space-opera', nombre: 'Space Opera' },
+  { slug: 'cyberpunk', nombre: 'Cyberpunk' },
+  { slug: 'hard-scifi', nombre: 'Hard Sci-Fi' },
+  { slug: 'primer-contacto', nombre: 'Primer Contacto' },
+];
+const categorias = [
+  { slug: 'todos', nombre: 'Todos', total: destacados.length },
+  ...categoriasBase.map((cat) => ({
+    ...cat,
+    total: destacados.filter((libro) => libro.generoSlug === cat.slug).length,
+  })),
+];
+const duracionesAleatorias = [10, 15, 20, 30];
+const librosAleatorios = libros.map((libro) => ({
+  id: libro.id,
+  titulo: libro.titulo,
+  autor: libro.autor,
+  genero: libro.genero,
+  portada: libro.portada,
+  capitulos: libro.capitulos.map((cap) => ({
+    numero: cap.numero,
+    titulo: cap.titulo,
+    minutos: parseInt(cap.tiempo, 10),
+    fragmento: cap.parrafos[0] ?? '',
+  })),
+}));
 ---
 
 <BaseLayout
@@ -15,6 +45,7 @@ const destacados = libros.filter((libro) => libro.destacado);
   currentPath="/"
 >
   <Hero destacados={destacados} />
+  <Manifiesto />
 
   <section class="featured-section reveal">
     <div class="container">
@@ -31,6 +62,22 @@ const destacados = libros.filter((libro) => libro.destacado);
       </div>
     </div>
   </section>
+  <section class="aleatoria-section reveal">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="badge">¿No sabes qué leer?</span>
+        <h2 class="section-title">Lectura aleatoria</h2>
+      </div>
+    </div>
+    <RecomendadorAleatorio
+      client:load
+      libros={librosAleatorios}
+      duraciones={duracionesAleatorias}
+      duracionInicial={15}
+    />
+  </div>
+</section>
 
   <TaglineReveal />
 
@@ -71,6 +118,11 @@ const destacados = libros.filter((libro) => libro.destacado);
 </BaseLayout>
 
 <style>
+.aleatoria-section {
+  padding-block: var(--space-12);
+  background-color: var(--color-oscuro-profundo);
+}
+
   .featured-section {
     padding-block: var(--space-16);
     background-color: var(--color-oscuro-panel);

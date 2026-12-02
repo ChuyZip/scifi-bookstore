@@ -1,8 +1,41 @@
 ---
+// Año de copyright calculado en build time (se fija al compilar el sitio).
 const year = new Date().getFullYear();
+
+// TODO: reemplazar por los enlaces reales de contacto y redes.
+const contactos = [
+  {
+    etiqueta: 'Correo',
+    href: 'mailto:contacto@ejemplo.com',
+    icono: 'mail',
+  },
+  {
+    etiqueta: 'GitHub',
+    href: 'https://github.com/ChuyZip',
+    icono: 'github',
+  },
+  {
+    etiqueta: 'Instagram',
+    href: 'https://instagram.com/',
+    icono: 'instagram',
+  },
+];
 ---
 
 <footer class="site-footer">
+  <!-- Llamada final -->
+  <section class="cta-final" aria-labelledby="cta-final-titulo">
+    <div class="container cta-inner">
+      <h2 id="cta-final-titulo" class="cta-title font-lectura heading-balance">
+        Listo para cruzar el horizonte de eventos
+      </h2>
+      <p class="cta-text body-pretty">
+        Toda la colección te espera en el navegador, sin cuentas y sin coste.
+      </p>
+      <a href="/catalogo/" class="btn btn-mint cta-btn">Abrir Biblioteca Completa</a>
+    </div>
+  </section>
+
   <div class="container footer-grid">
     <div class="footer-brand">
       <div class="footer-logo">
@@ -10,9 +43,10 @@ const year = new Date().getFullYear();
         <strong>Archivo Estelar</strong>
       </div>
       <p class="footer-copy body-pretty">
-        Biblioteca estática de ciencia ficción construida con Astro. Lectura directa en el
-        navegador sin registro, rastreadores ni servidor en tiempo de ejecución.
+        Biblioteca estática de ciencia ficción. Lectura directa en el navegador sin registro ni
+        rastreadores.
       </p>
+      <span class="footer-pill">Archivo Nodo 0.94 · Acceso 100% libre</span>
     </div>
 
     <div class="footer-links">
@@ -25,18 +59,59 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="footer-links">
-      <h3>Arquitectura</h3>
-      <ul>
-        <li><span>Salida estática (`dist/`)</span></li>
-        <li><span>Tipografías Inter &amp; Georgia</span></li>
-        <li><span>Progreso local en navegador</span></li>
+      <h3>Contacto y redes</h3>
+      <ul class="social-list">
+        {
+          contactos.map((c) => (
+            <li>
+              <a
+                href={c.href}
+                class="social-link"
+                aria-label={c.etiqueta}
+                target={c.href.startsWith('http') ? '_blank' : undefined}
+                rel={c.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  {c.icono === 'mail' && (
+                    <>
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </>
+                  )}
+                  {c.icono === 'github' && (
+                    <>
+                      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                      <path d="M9 18c-4.51 2-5-2-7-2" />
+                    </>
+                  )}
+                  {c.icono === 'instagram' && (
+                    <>
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </>
+                  )}
+                </svg>
+              </a>
+            </li>
+          ))
+        }
       </ul>
     </div>
   </div>
 
   <div class="container footer-bottom">
     <span>© {year} Archivo Estelar · Biblioteca Sci-Fi</span>
-    <span class="footer-pill">Astro Static Build · Sin backend</span>
   </div>
 </footer>
 
@@ -45,9 +120,44 @@ const year = new Date().getFullYear();
     margin-top: auto;
     background-color: var(--color-oscuro-abismo);
     border-top: 1px solid var(--color-borde-sutil);
-    padding-block: var(--space-12) var(--space-8);
+    padding-bottom: var(--space-8);
   }
 
+  /* ---------- Llamada final ---------- */
+  .cta-final {
+    padding-block: var(--space-16);
+    background-color: var(--color-oscuro-superficie);
+    border-bottom: 1px solid var(--color-borde-sutil);
+    margin-bottom: var(--space-12);
+  }
+
+  .cta-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    text-align: center;
+  }
+
+  .cta-title {
+    margin: 0;
+    max-width: 24ch;
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+    line-height: 1.2;
+    color: var(--color-texto-principal);
+  }
+
+  .cta-text {
+    margin: 0;
+    max-width: 48ch;
+    color: var(--color-texto-secundario);
+  }
+
+  .cta-btn {
+    margin-top: var(--space-2);
+  }
+
+  /* ---------- Cuerpo del pie ---------- */
   .footer-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -70,10 +180,21 @@ const year = new Date().getFullYear();
   }
 
   .footer-copy {
-    margin: 0;
+    margin: 0 0 var(--space-4);
     max-width: 42ch;
     font-size: 0.9rem;
     color: var(--color-texto-secundario);
+  }
+
+  .footer-pill {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-oscuro-panel);
+    border: 1px solid var(--color-borde-sutil);
+    color: var(--color-menta-principal);
+    font-size: 0.825rem;
+    font-weight: 500;
   }
 
   .footer-links h3 {
@@ -99,25 +220,37 @@ const year = new Date().getFullYear();
     color: var(--color-menta-brillante);
   }
 
+  /* Iconos de contacto y redes */
+  .footer-links .social-list {
+    flex-direction: row;
+    gap: var(--space-3);
+  }
+
+  .social-link {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-oscuro-panel);
+    border: 1px solid var(--color-borde-sutil);
+    color: var(--color-texto-secundario);
+    transition:
+      border-color 220ms var(--ease-editorial),
+      color 220ms var(--ease-editorial);
+  }
+
+  .social-link:hover,
+  .social-link:focus-visible {
+    border-color: var(--color-menta-principal);
+    color: var(--color-menta-brillante);
+  }
+
   .footer-bottom {
     margin-top: var(--space-10);
     padding-top: var(--space-6);
     border-top: 1px solid var(--color-borde-sutil);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
     font-size: 0.825rem;
     color: var(--color-texto-atenuado);
-  }
-
-  .footer-pill {
-    padding: 0.25rem 0.65rem;
-    border-radius: var(--radius-full);
-    background-color: var(--color-oscuro-panel);
-    border: 1px solid var(--color-borde-sutil);
-    color: var(--color-menta-principal);
-    font-weight: 500;
   }
 </style>
