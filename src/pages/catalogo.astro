@@ -4,9 +4,47 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CatalogoInteractivo from '../components/CatalogoInteractivo.astro';
 import type { Libro } from '../components/BookCard.astro';
+import FiltrosBiblioteca from '../components/FiltrosBiblioteca.jsx';
 import librosData from '../data/libros.json';
+import legacyData from '../data/books.json'; // trae era (época) y format (formato) de cada libro
 
 const libros = librosData as Libro[];
+
+// --- Datos del panel de filtros (build time) ---
+const legacy = new Map(legacyData.map((b) => [b.slug, b]));
+
+// "6h 15m" -> 6.25 horas
+const horas = (texto: string) => {
+  const h = /(\d+)\s*h/.exec(texto)?.[1] ?? '0';
+  const m = /(\d+)\s*m/.exec(texto)?.[1] ?? '0';
+  return Number(h) + Number(m) / 60;
+};
+const duracion = (texto: string) => {
+  const h = horas(texto);
+  return h < 5 ? 'Corta (menos de 5 h)' : h <= 7 ? 'Media (5 a 7 h)' : 'Larga (más de 7 h)';
+};
+
+const metaLibros = libros.map((l) => ({
+  id: l.id,
+  subgenero: l.genero,
+  epoca: legacy.get(l.id)?.era ?? 'Sin clasificar',
+  formato: legacy.get(l.id)?.format ?? 'Sin clasificar',
+  duracion: duracion(l.tiempoLectura),
+  licencia: l.licencia,
+}));
+
+const unicos = (clave: string) => [...new Set(metaLibros.map((l) => (l as Record<string, string>)[clave]))];
+const grupos = [
+  { clave: 'subgenero', titulo: 'Subgénero', opciones: unicos('subgenero') },
+  { clave: 'epoca', titulo: 'Época', opciones: unicos('epoca') },
+  { clave: 'formato', titulo: 'Formato', opciones: unicos('formato') },
+  {
+    clave: 'duracion',
+    titulo: 'Duración',
+    opciones: ['Corta (menos de 5 h)', 'Media (5 a 7 h)', 'Larga (más de 7 h)'],
+  },
+  { clave: 'licencia', titulo: 'Licencia', opciones: unicos('licencia') },
+];
 ---
 
 <BaseLayout
@@ -26,7 +64,12 @@ const libros = librosData as Libro[];
       </header>
 
 
-      <CatalogoInteractivo libros={libros} />
+      <div class="catalog-layout">
+        <FiltrosBiblioteca client:load grupos={grupos} libros={metaLibros} />
+        <div class="catalog-main">
+          <CatalogoInteractivo libros={libros} />
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
@@ -47,6 +90,34 @@ const libros = librosData as Libro[];
     font-size: clamp(2rem, 4vw, 3rem);
     line-height: 1.12;
     color: var(--color-texto-principal);
+  }
+
+  .catalog-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .catalog-main {
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .catalog-layout {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+
+    /* Con la barra lateral queda menos ancho: 2 columnas de tarjetas hasta pantallas muy anchas */
+    .catalog-main :global(.catalogo-grid) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1360px) {
+    .catalog-main :global(.catalogo-grid) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   .catalog-subtitle {

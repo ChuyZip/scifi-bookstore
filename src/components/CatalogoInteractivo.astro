@@ -133,7 +133,8 @@ const generosUnicos = Array.from(
             ? slugsCoincidentes.has(cardSlug)
             : text.includes(query));
 
-        const visible = matchesGenre && matchesQuery;
+        const matchesPanel = card.dataset.panelOculto !== 'true';
+        const visible = matchesGenre && matchesQuery && matchesPanel;
         card.hidden = !visible;
         card.style.display = visible ? '' : 'none';
         if (visible) visibleCount += 1;
@@ -162,6 +163,7 @@ const generosUnicos = Array.from(
     }
 
     scanBtn?.addEventListener('click', applyFilters);
+    document.addEventListener('filtros:cambio', applyFilters);
 
     searchInput?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
