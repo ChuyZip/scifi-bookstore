@@ -1,19 +1,17 @@
-space
- · ASTRO
 ---
 import type { Libro } from './BookCard.astro';
 import EndOfSample from './EndOfSample.astro';
- 
+
 interface Props {
   libro: Libro;
   otrosLibros: Libro[];
 }
- 
+
 const { libro, otrosLibros } = Astro.props;
- 
+
 // El visor solo muestra capítulos desbloqueados; los bloqueados aparecen en el índice con candado.
 const abiertos = libro.capitulos.filter((cap) => !cap.bloqueado);
- 
+
 // Paginación en build time: se agrupan párrafos hasta ~900 caracteres por página.
 const MAX_CARACTERES_PAGINA = 900;
 const paginar = (parrafos: string[]) => {
@@ -32,14 +30,28 @@ const paginar = (parrafos: string[]) => {
   if (actual.length > 0) grupos.push(actual);
   return grupos;
 };
- 
+
 // Lista plana de páginas de la muestra, en orden de lectura.
-const paginas = abiertos.flatMap((cap, capIdx) =>
-  paginar(cap.parrafos).map((parrafos, n) => ({ cap, capIdx, parrafos, esPrimera: n === 0 }))
-);
+const paginas = abiertos.flatMap((cap, capIdx) => {
+  const grupos = paginar(cap.parrafos);
+  // Capítulo que sigue en el libro completo (puede estar bloqueado).
+  const siguiente = libro.capitulos[libro.capitulos.indexOf(cap) + 1];
+  return grupos.map((parrafos, n) => ({
+    cap,
+    capIdx,
+    parrafos,
+    siguiente,
+    esPrimera: n === 0,
+    // Solo la última página del último capítulo abierto cierra la muestra.
+    esFinMuestra: n === grupos.length - 1 && capIdx === abiertos.length - 1,
+  }));
+});
 const totalPaginas = paginas.length;
+
+// TODO: confirmar la ruta real del lector completo (o definir `lectorCompleto` en libros.json).
+const lectorCompletoHref = libro.lectorCompleto ?? `/leer/${libro.id}/completo/`;
 ---
- 
+
 <section class="reader-shell" data-reader-shell data-book-id={libro.id}>
   <div class="container reader-header">
     <nav class="breadcrumb" aria-label="Ruta de lectura">
@@ -49,7 +61,7 @@ const totalPaginas = paginas.length;
       <span>/</span>
       <span aria-current="page">{libro.tituloCorto}</span>
     </nav>
- 
+
     <div class="book-banner">
       <img
         src={libro.portada}
@@ -72,7 +84,7 @@ const totalPaginas = paginas.length;
       </div>
     </div>
   </div>
- 
+
   <div class="container reader-layout">
     <aside class="chapter-sidebar" aria-label="Índice de capítulos">
       <div class="sidebar-card">
@@ -80,7 +92,7 @@ const totalPaginas = paginas.length;
           <h2>Capítulos</h2>
           <span class="chapter-count">{abiertos.length} de {libro.capitulos.length} capítulos</span>
         </div>
- 
+
         <ol class="chapter-list">
           {
             libro.capitulos.map((cap) => {
@@ -127,13 +139,13 @@ const totalPaginas = paginas.length;
             })
           }
         </ol>
- 
+
         <div class="local-save-note">
           <span>Tu progreso y ajustes se guardan localmente en este navegador.</span>
         </div>
       </div>
     </aside>
- 
+
     <div class="reader-stage theme-burdeos" data-reader-stage>
       <div class="reader-toolbar" role="region" aria-label="Controles del lector">
         <div class="toolbar-group">
@@ -143,7 +155,7 @@ const totalPaginas = paginas.length;
             <button type="button" class="seg-btn" data-font="inter">Inter</button>
           </div>
         </div>
- 
+
         <div class="toolbar-group">
           <span class="toolbar-label">Tamaño</span>
           <div class="size-controls">
@@ -156,7 +168,7 @@ const totalPaginas = paginas.length;
             </button>
           </div>
         </div>
- 
+
         <div class="toolbar-group">
           <span class="toolbar-label">Tema</span>
           <div class="segmented">
@@ -166,7 +178,7 @@ const totalPaginas = paginas.length;
           </div>
         </div>
       </div>
- 
+
       <div class="sample-progress">
         <div
           class="progress-track"
@@ -188,7 +200,7 @@ const totalPaginas = paginas.length;
           Progreso de la muestra: 1 de {totalPaginas} páginas
         </p>
       </div>
- 
+
       <div class="chapters-container">
         {
           paginas.map((pagina, idx) => (
@@ -204,11 +216,21 @@ const totalPaginas = paginas.length;
                   Capítulo {pagina.cap.numero}: {pagina.cap.titulo}
                 </h2>
               </header>
- 
+
               <div class="chapter-prose font-georgia" data-prose>
                 {pagina.parrafos.map((parrafo) => <p class="body-pretty">{parrafo}</p>)}
               </div>
- 
+
+              {
+                pagina.esFinMuestra && (
+                  <EndOfSample
+                    capitulo={pagina.cap.numero}
+                    lectorCompletoHref={lectorCompletoHref}
+                    siguiente={pagina.siguiente}
+                  />
+                )
+              }
+
               <footer class="chapter-footer">
                 <button
                   type="button"
@@ -236,7 +258,7 @@ const totalPaginas = paginas.length;
       </div>
     </div>
   </div>
- 
+
   <div class="container related-section">
     <h2 class="related-title">Seguir explorando la biblioteca</h2>
     <div class="related-grid">
@@ -255,7 +277,7 @@ const totalPaginas = paginas.length;
     </div>
   </div>
 </section>
- 
+
 <script>
   const shell = document.querySelector<HTMLElement>('[data-reader-shell]');
   if (shell) {
@@ -272,22 +294,23 @@ const totalPaginas = paginas.length;
     const incBtn = shell.querySelector<HTMLButtonElement>('[data-size-inc]');
     const sizeLabel = shell.querySelector<HTMLElement>('[data-size-label]');
     const proses = Array.from(shell.querySelectorAll<HTMLElement>('[data-prose]'));
- 
+
     const storageKey = `archivo-estelar-reader:${bookId}`;
     const prefsKey = 'archivo-estelar-reader-prefs';
- 
+
     let currentPage = 0;
     let reachedPage = 0; // página más avanzada vista: marca el progreso de la muestra
     let fontSize = 18;
     let fontMode: 'georgia' | 'inter' = 'georgia';
     let themeMode = 'theme-burdeos';
- 
+
     try {
       const savedBook = localStorage.getItem(storageKey);
       if (savedBook) {
         const parsed = JSON.parse(savedBook);
         if (typeof parsed.page === 'number' && parsed.page >= 0 && parsed.page < panels.length) {
-          currentPage = parsed.page;
+          // Si ya terminó la muestra, vuelve a abrir desde el inicio (el progreso se conserva).
+          currentPage = parsed.page === panels.length - 1 ? 0 : parsed.page;
         } else if (typeof parsed.chapter === 'number') {
           // Compatibilidad con el formato anterior, que solo guardaba el capítulo.
           const first = panels.findIndex((p) => Number(p.dataset.chapterIndex) === parsed.chapter);
@@ -313,7 +336,7 @@ const totalPaginas = paginas.length;
     } catch {
       // Ignorar si localStorage no está disponible
     }
- 
+
     const persist = () => {
       try {
         localStorage.setItem(storageKey, JSON.stringify({ page: currentPage, reached: reachedPage }));
@@ -322,12 +345,12 @@ const totalPaginas = paginas.length;
         // Ignorar errores de almacenamiento
       }
     };
- 
+
     const renderPage = (idx: number, scrollTop = false) => {
       currentPage = Math.max(0, Math.min(panels.length - 1, idx));
       reachedPage = Math.max(reachedPage, currentPage);
       const chapterIndex = Number(panels[currentPage]?.dataset.chapterIndex ?? 0);
- 
+
       panels.forEach((panel, i) => {
         panel.hidden = i !== currentPage;
       });
@@ -337,7 +360,7 @@ const totalPaginas = paginas.length;
         if (active) btn.setAttribute('aria-current', 'true');
         else btn.removeAttribute('aria-current');
       });
- 
+
       const read = reachedPage + 1;
       if (progressFill && panels.length > 0) {
         progressFill.style.width = `${Math.round((read / panels.length) * 100)}%`;
@@ -346,13 +369,13 @@ const totalPaginas = paginas.length;
       if (progressText) {
         progressText.textContent = `Progreso de la muestra: ${read} de ${panels.length} páginas`;
       }
- 
+
       persist();
       if (scrollTop && stage) {
         stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     };
- 
+
     const applyTypography = () => {
       for (const prose of proses) {
         prose.style.fontSize = `${fontSize}px`;
@@ -365,7 +388,7 @@ const totalPaginas = paginas.length;
       });
       persist();
     };
- 
+
     const applyTheme = () => {
       if (!stage) return;
       stage.classList.remove('theme-burdeos', 'theme-oscuro', 'theme-claro');
@@ -375,7 +398,7 @@ const totalPaginas = paginas.length;
       });
       persist();
     };
- 
+
     triggers.forEach((btn) => {
       btn.addEventListener('click', () => {
         const chapterIndex = Number(btn.dataset.chapterTrigger ?? 0);
@@ -383,50 +406,59 @@ const totalPaginas = paginas.length;
         if (firstPage >= 0) renderPage(firstPage, true);
       });
     });
- 
+
     shell.querySelectorAll('[data-prev-page]').forEach((btn) => {
       btn.addEventListener('click', () => renderPage(currentPage - 1, true));
     });
- 
+
     shell.querySelectorAll('[data-next-page]').forEach((btn) => {
       btn.addEventListener('click', () => renderPage(currentPage + 1, true));
     });
- 
+
+    // "Siguiente fragmento": salta a la primera página del capítulo que sigue.
+    shell.querySelectorAll('[data-next-fragment]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextChapter = Number(panels[currentPage]?.dataset.chapterIndex ?? 0) + 1;
+        const firstPage = panels.findIndex((p) => Number(p.dataset.chapterIndex) === nextChapter);
+        if (firstPage >= 0) renderPage(firstPage, true);
+      });
+    });
+
     fontBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         fontMode = btn.dataset.font === 'inter' ? 'inter' : 'georgia';
         applyTypography();
       });
     });
- 
+
     themeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         themeMode = btn.dataset.theme ?? 'theme-burdeos';
         applyTheme();
       });
     });
- 
+
     decBtn?.addEventListener('click', () => {
       fontSize = Math.max(15, fontSize - 1);
       applyTypography();
     });
- 
+
     incBtn?.addEventListener('click', () => {
       fontSize = Math.min(23, fontSize + 1);
       applyTypography();
     });
- 
+
     renderPage(currentPage, false);
     applyTypography();
     applyTheme();
   }
 </script>
- 
+
 <style>
   .reader-shell {
     padding-block: var(--space-8) var(--space-16);
   }
- 
+
   .breadcrumb {
     display: flex;
     flex-wrap: wrap;
@@ -436,11 +468,11 @@ const totalPaginas = paginas.length;
     color: var(--color-texto-atenuado);
     margin-bottom: var(--space-6);
   }
- 
+
   .breadcrumb a:hover {
     color: var(--color-menta-brillante);
   }
- 
+
   .book-banner {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -452,90 +484,90 @@ const totalPaginas = paginas.length;
     margin-bottom: var(--space-8);
     align-items: center;
   }
- 
+
   @media (max-width: 639px) {
     .book-banner {
       grid-template-columns: 1fr;
     }
   }
- 
+
   .banner-cover {
     width: 7.5rem;
     border-radius: var(--radius-lg);
     border: 1px solid var(--color-borde-menta);
     box-shadow: var(--shadow-card);
   }
- 
+
   .banner-info {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
   }
- 
+
   .banner-badges {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
   }
- 
+
   .banner-title {
     margin: 0;
     font-size: clamp(1.5rem, 3vw, 2.1rem);
     line-height: 1.2;
     color: var(--color-texto-principal);
   }
- 
+
   .banner-author {
     margin: 0;
     font-size: 0.92rem;
     color: var(--color-menta-principal);
   }
- 
+
   .banner-synopsis {
     margin: 0;
     max-width: 68ch;
     font-size: 0.94rem;
     color: var(--color-texto-secundario);
   }
- 
+
   .reader-layout {
     display: grid;
     grid-template-columns: 1fr;
     gap: var(--space-6);
     align-items: start;
   }
- 
+
   @media (min-width: 960px) {
     .reader-layout {
       grid-template-columns: 18.5rem 1fr;
     }
   }
- 
+
   .sidebar-card {
     padding: var(--space-6);
     border-radius: var(--radius-xl);
     background-color: var(--color-oscuro-superficie);
     border: 1px solid var(--color-borde-sutil);
   }
- 
+
   .sidebar-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     margin-bottom: var(--space-4);
   }
- 
+
   .sidebar-head h2 {
     margin: 0;
     font-size: 1rem;
     color: var(--color-texto-principal);
   }
- 
+
   .chapter-count {
     font-size: 0.78rem;
     color: var(--color-menta-principal);
   }
- 
+
   .chapter-list {
     list-style: none;
     margin: 0;
@@ -544,7 +576,7 @@ const totalPaginas = paginas.length;
     flex-direction: column;
     gap: var(--space-2);
   }
- 
+
   .chapter-btn {
     width: 100%;
     text-align: left;
@@ -559,17 +591,17 @@ const totalPaginas = paginas.length;
     cursor: pointer;
     transition: border-color 220ms var(--ease-editorial), background-color 220ms var(--ease-editorial);
   }
- 
+
   .chapter-btn:hover {
     border-color: var(--color-menta-principal);
   }
- 
+
   .chapter-btn.is-active {
     background-color: var(--color-burdeos-intenso);
     border-color: var(--color-menta-brillante);
     color: var(--color-texto-principal);
   }
- 
+
   .chapter-num {
     font-size: 0.72rem;
     text-transform: uppercase;
@@ -577,17 +609,17 @@ const totalPaginas = paginas.length;
     color: var(--color-menta-brillante);
     font-weight: 600;
   }
- 
+
   .chapter-name {
     font-size: 0.9rem;
     line-height: 1.3;
   }
- 
+
   .chapter-time {
     font-size: 0.76rem;
     color: var(--color-texto-atenuado);
   }
- 
+
   .local-save-note {
     margin-top: var(--space-4);
     padding-top: var(--space-4);
@@ -595,7 +627,7 @@ const totalPaginas = paginas.length;
     font-size: 0.78rem;
     color: var(--color-texto-atenuado);
   }
- 
+
   .reader-stage {
     border-radius: var(--radius-xl);
     border: 1px solid var(--color-borde-sutil);
@@ -603,22 +635,22 @@ const totalPaginas = paginas.length;
     box-shadow: var(--shadow-elevated);
     transition: background-color 260ms var(--ease-editorial), color 260ms var(--ease-editorial);
   }
- 
+
   .reader-stage.theme-burdeos {
     background-color: var(--color-burdeos-base);
     color: var(--color-texto-principal);
   }
- 
+
   .reader-stage.theme-oscuro {
     background-color: var(--color-oscuro-abismo);
     color: #f3e8ee;
   }
- 
+
   .reader-stage.theme-claro {
     background-color: #f5efe9;
     color: #2b031c;
   }
- 
+
   .reader-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -630,20 +662,20 @@ const totalPaginas = paginas.length;
     border-bottom: 1px solid var(--color-borde-sutil);
     color: var(--color-texto-principal);
   }
- 
+
   .toolbar-group {
     display: flex;
     align-items: center;
     gap: var(--space-2);
   }
- 
+
   .toolbar-label {
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--color-texto-atenuado);
   }
- 
+
   .segmented {
     display: inline-flex;
     padding: 0.2rem;
@@ -651,7 +683,7 @@ const totalPaginas = paginas.length;
     background-color: var(--color-oscuro-panel);
     border: 1px solid var(--color-borde-sutil);
   }
- 
+
   .seg-btn,
   .icon-btn {
     border: 0;
@@ -663,12 +695,12 @@ const totalPaginas = paginas.length;
     font-weight: 600;
     cursor: pointer;
   }
- 
+
   .seg-btn.is-active {
     background-color: var(--color-menta-brillante);
     color: var(--color-oscuro-abismo);
   }
- 
+
   .size-controls {
     display: inline-flex;
     align-items: center;
@@ -678,11 +710,11 @@ const totalPaginas = paginas.length;
     background-color: var(--color-oscuro-panel);
     border: 1px solid var(--color-borde-sutil);
   }
- 
+
   .icon-btn:hover {
     color: var(--color-menta-brillante);
   }
- 
+
   .size-value {
     min-width: 2.75rem;
     text-align: center;
@@ -690,40 +722,40 @@ const totalPaginas = paginas.length;
     font-weight: 600;
     color: var(--color-menta-brillante);
   }
- 
+
   .progress-track {
     width: 100%;
     height: 3px;
     background-color: rgba(163, 139, 143, 0.2);
   }
- 
+
   .progress-fill {
     height: 100%;
     background-color: var(--color-menta-brillante);
     transition: width 320ms var(--ease-editorial);
   }
- 
+
   .chapters-container {
     padding: var(--space-8) var(--space-6);
   }
- 
+
   @media (min-width: 768px) {
     .chapters-container {
       padding: var(--space-12) var(--space-12);
     }
   }
- 
+
   .chapter-article {
     max-width: 65ch;
     margin-inline: auto;
   }
- 
+
   .chapter-head {
     margin-bottom: var(--space-8);
     padding-bottom: var(--space-6);
     border-bottom: 1px solid rgba(163, 139, 143, 0.25);
   }
- 
+
   .chapter-log {
     margin: 0 0 var(--space-2);
     font-size: 0.8rem;
@@ -731,33 +763,33 @@ const totalPaginas = paginas.length;
     letter-spacing: 0.04em;
     color: var(--color-menta-principal);
   }
- 
+
   .theme-claro .chapter-log {
     color: #00552d;
   }
- 
+
   .chapter-heading {
     margin: 0;
     font-size: clamp(1.5rem, 2.8vw, 2rem);
     line-height: 1.25;
   }
- 
+
   .chapter-prose {
     line-height: 1.82;
   }
- 
+
   .chapter-prose.font-georgia {
     font-family: var(--font-lectura);
   }
- 
+
   .chapter-prose.font-inter {
     font-family: var(--font-ui);
   }
- 
+
   .chapter-prose p {
     margin: 0 0 1.4em;
   }
- 
+
   .chapter-prose p:first-of-type::first-letter {
     float: left;
     font-family: var(--font-lectura);
@@ -767,11 +799,11 @@ const totalPaginas = paginas.length;
     font-weight: 700;
     color: var(--color-menta-brillante);
   }
- 
+
   .theme-claro .chapter-prose p:first-of-type::first-letter {
     color: #5c0029;
   }
- 
+
   .chapter-footer {
     margin-top: var(--space-10);
     padding-top: var(--space-6);
@@ -782,39 +814,39 @@ const totalPaginas = paginas.length;
     justify-content: space-between;
     gap: var(--space-3);
   }
- 
+
   .chapter-footer button:disabled {
     opacity: 0.4;
     cursor: not-allowed;
   }
- 
+
   .chapter-indicator {
     font-size: 0.85rem;
     opacity: 0.8;
   }
- 
+
   .related-section {
     margin-top: var(--space-16);
   }
- 
+
   .related-title {
     margin: 0 0 var(--space-6);
     font-size: 1.35rem;
     color: var(--color-texto-principal);
   }
- 
+
   .related-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: var(--space-4);
   }
- 
+
   @media (min-width: 768px) {
     .related-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
- 
+
   .related-card {
     display: flex;
     align-items: center;
@@ -825,23 +857,23 @@ const totalPaginas = paginas.length;
     border: 1px solid var(--color-borde-sutil);
     transition: border-color 220ms var(--ease-editorial), transform 220ms var(--ease-editorial);
   }
- 
+
   .related-card:hover {
     border-color: var(--color-borde-menta);
     transform: translateY(-2px);
   }
- 
+
   .related-card img {
     border-radius: var(--radius-sm);
     flex-shrink: 0;
   }
- 
+
   .related-card div {
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
   }
- 
+
   .related-genre {
     font-size: 0.7rem;
     text-transform: uppercase;
@@ -849,26 +881,26 @@ const totalPaginas = paginas.length;
     color: var(--color-menta-principal);
     font-weight: 600;
   }
- 
+
   .related-card strong {
     font-size: 1rem;
     color: var(--color-texto-principal);
   }
- 
+
   .related-card small {
     font-size: 0.82rem;
     color: var(--color-texto-atenuado);
   }
- 
+
   .chapter-btn.is-locked {
     border-style: dashed;
     cursor: not-allowed;
   }
- 
+
   .chapter-btn.is-locked:hover {
     border-color: var(--color-borde-sutil);
   }
- 
+
   .chapter-status {
     display: inline-flex;
     align-items: center;
@@ -876,18 +908,18 @@ const totalPaginas = paginas.length;
     font-size: 0.76rem;
     color: var(--color-texto-secundario);
   }
- 
+
   .chapter-now {
     display: none;
     font-size: 0.76rem;
     font-weight: 600;
     color: var(--color-menta-brillante);
   }
- 
+
   .chapter-btn.is-active .chapter-now {
     display: inline;
   }
- 
+
   .progress-text {
     margin: 0;
     padding: var(--space-2) var(--space-6);
