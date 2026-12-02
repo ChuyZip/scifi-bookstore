@@ -7,6 +7,10 @@ export interface Capitulo {
   tiempo: string;
   bitacora: string;
   parrafos: string[];
+  /** Si es true, el capítulo aparece en el índice con candado y no se renderiza su texto. */
+  bloqueado?: boolean;
+  /** Texto de estado que se muestra junto al candado. */
+  estado?: string;
 }
 
 export interface Libro {

@@ -1,5 +1,6 @@
 ---
 import BookCard, { type Libro } from './BookCard.astro';
+import lecturasData from '../data/lecturas.json';
 
 interface Props {
   libros: Libro[];
@@ -8,12 +9,19 @@ interface Props {
 
 const { libros, mostrarControles = true } = Astro.props;
 
+// Obras por página. Sin controles (p. ej. una portada) se muestran todas.
+const POR_PAGINA = 12;
+const porPagina = mostrarControles ? POR_PAGINA : 0;
+
+// Lecturas de la flota por libro (ver src/data/lecturas.json).
+const lecturasPorId = lecturasData as Record<string, number>;
+
 const generosUnicos = Array.from(
   new Map(libros.map((l) => [l.generoSlug, l.genero])).entries()
 );
 ---
 
-<div class="catalogo-root" data-catalogo-root>
+<div class="catalogo-root" data-catalogo-root data-page-size={porPagina}>
   {
     mostrarControles && (
       <div class="catalogo-controls">
@@ -46,6 +54,55 @@ const generosUnicos = Array.from(
             ))
           }
         </div>
+
+        <div class="toolbar">
+          <div class="sort-box">
+            <label for="orden-libros" class="sort-label">Ordenar por</label>
+            <select id="orden-libros" class="sort-select" data-sort-select>
+              <option value="destacados">Destacados</option>
+              <option value="lecturas">Más leídos de la flota</option>
+              <option value="valoracion">Mejor valorados</option>
+              <option value="recientes">Más recientes</option>
+              <option value="titulo">Título (A–Z)</option>
+            </select>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="Tipo de vista">
+            <button type="button" class="view-btn is-active" data-view="grid" aria-pressed="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg>
+              <span>Cuadrícula</span>
+            </button>
+            <button type="button" class="view-btn" data-view="list" aria-pressed="false">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+              </svg>
+              <span>Lista</span>
+            </button>
+          </div>
+        </div>
       </div>
     )
   }
@@ -57,7 +114,22 @@ const generosUnicos = Array.from(
   </header>
 
   <div class="catalogo-grid" data-catalogo-grid>
-    {libros.map((libro) => <BookCard libro={libro} />)}
+    {
+      libros.map((libro, idx) => (
+        <div
+          class="catalogo-item"
+          data-catalogo-item
+          data-orden={idx}
+          data-lecturas={lecturasPorId[libro.id] ?? 0}
+          data-valoracion={libro.valoracion}
+          data-anio={libro.anio}
+          data-titulo={libro.titulo.toLowerCase()}
+          hidden={porPagina > 0 && idx >= porPagina}
+        >
+          <BookCard libro={libro} />
+        </div>
+      ))
+    }
   </div>
 
   <div class="empty-state" data-empty-state hidden>
@@ -69,123 +141,339 @@ const generosUnicos = Array.from(
       Mostrar todas las obras
     </button>
   </div>
+
+  {
+    mostrarControles && (
+      <div class="pagination-wrap">
+        <nav class="pagination" aria-label="Paginación del catálogo" data-pagination hidden>
+          <button type="button" class="page-btn page-nav" data-prev aria-label="Página anterior">
+            ← Anterior
+          </button>
+          <ol class="page-list" data-page-list />
+          <button type="button" class="page-btn page-nav" data-next aria-label="Página siguiente">
+            Siguiente →
+          </button>
+        </nav>
+        <p class="page-status" data-page-status aria-live="polite"></p>
+      </div>
+    )
+  }
 </div>
 
 <script>
+  type Entrada = number | '…';
+  type EntradaIndice = { slug: string; titulo: string; autor: string; palabrasClave: string[] | string };
+
+  /** Minúsculas y sin acentos, para comparar búsquedas. */
   const normalizar = (texto: string) =>
     (texto || '')
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
 
-  for (const root of document.querySelectorAll('[data-catalogo-root]')) {
+  /**
+   * Números de página a mostrar, con elipsis cuando hay muchas.
+   * Siempre incluye la primera, la última y la actual con una vecina a cada lado.
+   */
+  function paginasVisibles(actual: number, total: number): Entrada[] {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+
+    const set = new Set<number>([1, total]);
+    for (let i = actual - 1; i <= actual + 1; i++) {
+      if (i > 1 && i < total) set.add(i);
+    }
+    // Cerca de los extremos se muestran más números para que el ancho no cambie tanto.
+    if (actual <= 3) for (let i = 2; i <= 4; i++) set.add(i);
+    if (actual >= total - 2) for (let i = total - 3; i < total; i++) set.add(i);
+
+    const orden = [...set].sort((a, b) => a - b);
+    const salida: Entrada[] = [];
+    orden.forEach((n, i) => {
+      if (i > 0) {
+        const previo = orden[i - 1];
+        if (n - previo === 2) salida.push(previo + 1);
+        else if (n - previo > 2) salida.push('…');
+      }
+      salida.push(n);
+    });
+    return salida;
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-catalogo-root]')) {
+    const grid = root.querySelector<HTMLElement>('[data-catalogo-grid]')!;
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-catalogo-item]'));
     const searchInput = root.querySelector<HTMLInputElement>('[data-search-input]');
     const scanBtn = root.querySelector<HTMLButtonElement>('[data-scan-btn]');
     const counterEl = root.querySelector<HTMLElement>('[data-results-counter]');
     const filterButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
-    const grid = root.querySelector<HTMLElement>('[data-catalogo-grid]');
-    const cards = grid ? Array.from(grid.children) as HTMLElement[] : [];
+    const sortSelect = root.querySelector<HTMLSelectElement>('[data-sort-select]');
+    const viewButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-view]'));
     const emptyState = root.querySelector<HTMLElement>('[data-empty-state]');
     const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset-filters]');
+    const pagination = root.querySelector<HTMLElement>('[data-pagination]');
+    const pageList = root.querySelector<HTMLElement>('[data-page-list]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-next]');
+    const pageStatus = root.querySelector<HTMLElement>('[data-page-status]');
+
+    const pageSize = Number(root.dataset.pageSize ?? 0);
+
+    // Solo el catálogo con controles guarda su estado en la URL (no la portada).
+    const usaUrl = sortSelect !== null;
 
     let activeGenre = 'todos';
-    let indiceJson: Array<{ slug: string; titulo: string; autor: string; palabrasClave: string[] }> = [];
+    let sortKey = 'destacados';
+    let currentPage = 1;
+    let indiceJson: EntradaIndice[] = [];
 
-    fetch('/search-index.json')
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => {
-        indiceJson = data;
-      })
-      .catch(() => {
-        indiceJson = [];
-      });
+    const num = (el: HTMLElement, key: string) => Number(el.dataset[key] ?? 0);
+    const porOrigen = (a: HTMLElement, b: HTMLElement) => num(a, 'orden') - num(b, 'orden');
 
-    const applyFilters = () => {
-      const query = normalizar((searchInput?.value ?? '').trim());
-      let visibleCount = 0;
+    // Cada criterio desempata por el orden original para que el resultado sea estable.
+    const comparadores: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+      destacados: porOrigen,
+      lecturas: (a, b) => num(b, 'lecturas') - num(a, 'lecturas') || porOrigen(a, b),
+      valoracion: (a, b) => num(b, 'valoracion') - num(a, 'valoracion') || porOrigen(a, b),
+      recientes: (a, b) => num(b, 'anio') - num(a, 'anio') || porOrigen(a, b),
+      titulo: (a, b) =>
+        (a.dataset.titulo ?? '').localeCompare(b.dataset.titulo ?? '', 'es') || porOrigen(a, b),
+    };
 
-      const slugsCoincidentes = new Set(
+    const setActiveChip = () => {
+      for (const item of filterButtons) {
+        item.classList.toggle('is-active', item.dataset.filter === activeGenre);
+      }
+    };
+
+    const setView = (view: string) => {
+      const isList = view === 'list';
+      grid.classList.toggle('is-list', isList);
+      for (const item of viewButtons) {
+        const active = item.dataset.view === (isList ? 'list' : 'grid');
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      }
+    };
+
+    /** Slugs que coinciden con la búsqueda según el índice /search-index.json (título, autor, palabras clave). */
+    const slugsDelIndice = (query: string) =>
+      new Set(
         indiceJson
-          .filter((item) => {
-            const titulo = normalizar(item.titulo);
-            const autor = normalizar(item.autor);
-            const keywords = Array.isArray(item.palabrasClave)
-              ? normalizar(item.palabrasClave.join(' '))
-              : normalizar(String(item.palabrasClave || ''));
-            return (
-              titulo.includes(query) ||
-              autor.includes(query) ||
-              keywords.includes(query)
-            );
+          .filter((entrada) => {
+            const claves = Array.isArray(entrada.palabrasClave)
+              ? entrada.palabrasClave.join(' ')
+              : String(entrada.palabrasClave || '');
+            return [entrada.titulo, entrada.autor, claves].some((t) => normalizar(t).includes(query));
           })
-          .map((item) => item.slug)
+          .map((entrada) => entrada.slug)
       );
 
-      for (const card of cards) {
-        const genre = card.dataset.genero ?? '';
-        const text = normalizar(card.dataset.busqueda ?? card.textContent ?? '');
-        const cardSlug = card.dataset.slug ?? '';
+    /** Refleja orden, vista, página, subgénero y búsqueda en la URL (sin añadir historial). */
+    const escribirUrl = () => {
+      if (!usaUrl) return;
+      const p = new URLSearchParams(location.search);
+      const fijar = (clave: string, valor: string, porDefecto: string) => {
+        if (valor === porDefecto) p.delete(clave);
+        else p.set(clave, valor);
+      };
+      fijar('orden', sortKey, 'destacados');
+      fijar('genero', activeGenre, 'todos');
+      fijar('q', (searchInput?.value ?? '').trim(), '');
+      fijar('vista', grid.classList.contains('is-list') ? 'list' : 'grid', 'grid');
+      fijar('pagina', String(currentPage), '1');
+      const qs = p.toString();
+      history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
+    };
+
+    /** Lee el estado inicial desde la URL, ignorando valores que no existan. */
+    const leerUrl = () => {
+      if (!usaUrl) return;
+      const p = new URLSearchParams(location.search);
+
+      const orden = p.get('orden');
+      if (orden && orden in comparadores) {
+        sortKey = orden;
+        if (sortSelect) sortSelect.value = orden;
+      }
+
+      const genero = p.get('genero');
+      if (genero && filterButtons.some((b) => b.dataset.filter === genero)) {
+        activeGenre = genero;
+        setActiveChip();
+      }
+
+      const q = p.get('q');
+      if (q && searchInput) searchInput.value = q;
+
+      if (p.get('vista') === 'list') setView('list');
+
+      const pagina = Number(p.get('pagina'));
+      if (Number.isInteger(pagina) && pagina > 1) currentPage = pagina;
+    };
+
+    const renderPagination = (totalPages: number, totalItems: number) => {
+      if (pageStatus) {
+        pageStatus.textContent =
+          totalItems === 0 ? '' : `Página ${currentPage} de ${totalPages} · ${totalItems} obras`;
+      }
+      if (!pagination || !pageList) return;
+
+      pagination.hidden = totalPages <= 1;
+      if (prevBtn) prevBtn.disabled = currentPage <= 1;
+      if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+      pageList.replaceChildren(
+        ...paginasVisibles(currentPage, totalPages).map((entrada) => {
+          const li = document.createElement('li');
+          if (entrada === '…') {
+            const gap = document.createElement('span');
+            gap.className = 'page-gap';
+            gap.setAttribute('aria-hidden', 'true');
+            gap.textContent = '…';
+            li.append(gap);
+          } else {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'page-btn';
+            btn.dataset.page = String(entrada);
+            btn.textContent = String(entrada);
+            btn.setAttribute('aria-label', `Página ${entrada}`);
+            if (entrada === currentPage) btn.setAttribute('aria-current', 'page');
+            li.append(btn);
+          }
+          return li;
+        })
+      );
+    };
+
+    /** `desdePaginacion`: el usuario cambió de página, así que se devuelve el foco y se sube. */
+    const render = (desdePaginacion = false) => {
+      const query = normalizar((searchInput?.value ?? '').trim());
+      const slugs = query && indiceJson.length > 0 ? slugsDelIndice(query) : null;
+
+      const coinciden = items.filter((item) => {
+        const card = item.querySelector<HTMLElement>('.book-card');
+        const genre = card?.dataset.genero ?? '';
+        const text = normalizar(card?.dataset.busqueda ?? card?.textContent ?? '');
+        const id = card?.dataset.id ?? '';
 
         const matchesGenre = activeGenre === 'todos' || genre === activeGenre;
-        const matchesQuery =
-          query === '' ||
-          (indiceJson.length > 0 && cardSlug
-            ? slugsCoincidentes.has(cardSlug)
-            : text.includes(query));
+        const matchesQuery = query === '' || text.includes(query) || (slugs?.has(id) ?? false);
+        // Los filtros laterales (FiltrosBiblioteca) marcan las tarjetas que deben ocultarse.
+        const matchesPanel = card?.dataset.panelOculto !== 'true';
+        return matchesGenre && matchesQuery && matchesPanel;
+      });
+      const ordenados = [...coinciden].sort(comparadores[sortKey] ?? porOrigen);
+      const resto = items.filter((item) => !coinciden.includes(item));
 
-        const matchesPanel = card.dataset.panelOculto !== 'true';
-        const visible = matchesGenre && matchesQuery && matchesPanel;
-        card.hidden = !visible;
-        card.style.display = visible ? '' : 'none';
-        if (visible) visibleCount += 1;
-      }
+      // Reordena el DOM: primero los resultados en orden, después los descartados.
+      grid.append(...ordenados, ...resto);
+
+      const totalPages = pageSize > 0 ? Math.max(1, Math.ceil(ordenados.length / pageSize)) : 1;
+      currentPage = Math.min(Math.max(1, currentPage), totalPages);
+      const start = pageSize > 0 ? (currentPage - 1) * pageSize : 0;
+      const end = pageSize > 0 ? start + pageSize : ordenados.length;
+
+      ordenados.forEach((item, i) => {
+        item.hidden = i < start || i >= end;
+      });
+      resto.forEach((item) => {
+        item.hidden = true;
+      });
 
       if (counterEl) {
-        counterEl.textContent = `${visibleCount} ${
-          visibleCount === 1 ? 'obra encontrada' : 'obras encontradas'
-        }`;
+        const n = ordenados.length;
+        counterEl.textContent = `${n} ${n === 1 ? 'obra encontrada' : 'obras encontradas'}`;
       }
 
-      if (emptyState) {
-        emptyState.hidden = visibleCount > 0;
-        emptyState.style.display = visibleCount > 0 ? 'none' : '';
+      if (emptyState) emptyState.hidden = ordenados.length > 0;
+      renderPagination(totalPages, ordenados.length);
+      escribirUrl();
+
+      if (desdePaginacion) {
+        // replaceChildren destruye el botón enfocado: se devuelve el foco a la página actual.
+        pageList
+          ?.querySelector<HTMLButtonElement>('[aria-current="page"]')
+          ?.focus({ preventScroll: true });
+
+        const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        root.scrollIntoView({ behavior: reducirMovimiento ? 'auto' : 'smooth', block: 'start' });
       }
+    };
+
+    const buscar = () => {
+      currentPage = 1;
+      render();
     };
 
     for (const btn of filterButtons) {
       btn.addEventListener('click', () => {
         activeGenre = btn.dataset.filter ?? 'todos';
-        for (const item of filterButtons) {
-          item.classList.toggle('is-active', item === btn);
-        }
-        applyFilters();
+        setActiveChip();
+        buscar();
       });
     }
 
-    scanBtn?.addEventListener('click', applyFilters);
-    document.addEventListener('filtros:cambio', applyFilters);
-
+    // La búsqueda se ejecuta con "Escanear" o Enter; al vaciar el campo se restablece sola.
+    scanBtn?.addEventListener('click', buscar);
     searchInput?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        applyFilters();
+        buscar();
       }
     });
-
     searchInput?.addEventListener('input', () => {
-      if (searchInput.value.trim() === '') {
-        applyFilters();
-      }
+      if (searchInput.value.trim() === '') buscar();
+    });
+
+    document.addEventListener('filtros:cambio', buscar);
+
+    sortSelect?.addEventListener('change', () => {
+      sortKey = sortSelect.value;
+      buscar();
+    });
+
+    for (const btn of viewButtons) {
+      btn.addEventListener('click', () => {
+        setView(btn.dataset.view ?? 'grid');
+        escribirUrl();
+      });
+    }
+
+    prevBtn?.addEventListener('click', () => {
+      currentPage -= 1;
+      render(true);
+    });
+    nextBtn?.addEventListener('click', () => {
+      currentPage += 1;
+      render(true);
+    });
+    pageList?.addEventListener('click', (event) => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-page]');
+      if (!btn) return;
+      currentPage = Number(btn.dataset.page);
+      render(true);
     });
 
     resetBtn?.addEventListener('click', () => {
       activeGenre = 'todos';
       if (searchInput) searchInput.value = '';
-      for (const item of filterButtons) {
-        item.classList.toggle('is-active', item.dataset.filter === 'todos');
-      }
-      applyFilters();
+      setActiveChip();
+      buscar();
     });
+
+    fetch('/search-index.json')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: EntradaIndice[]) => {
+        indiceJson = Array.isArray(data) ? data : [];
+        if ((searchInput?.value ?? '').trim()) render();
+      })
+      .catch(() => {
+        indiceJson = [];
+      });
+
+    leerUrl();
+    render();
   }
 </script>
 
@@ -315,6 +603,76 @@ const generosUnicos = Array.from(
     font-weight: 600;
   }
 
+  /* ---------- Orden y vista ---------- */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-borde-sutil);
+  }
+
+  .sort-box {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .sort-label {
+    font-size: 0.85rem;
+    color: var(--color-texto-secundario);
+  }
+
+  .sort-select {
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-oscuro-panel);
+    border: 1px solid var(--color-borde-sutil);
+    color: var(--color-texto-principal);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .sort-select:focus-visible,
+  .view-btn:focus-visible {
+    outline: 2px solid var(--color-menta-brillante);
+    outline-offset: 2px;
+  }
+
+  .view-toggle {
+    display: inline-flex;
+    gap: var(--space-2);
+  }
+
+  .view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-burdeos-base);
+    border: 1px solid var(--color-borde-sutil);
+    color: var(--color-texto-secundario);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .view-btn:hover {
+    border-color: var(--color-menta-principal);
+    color: var(--color-menta-brillante);
+  }
+
+  .view-btn.is-active {
+    background-color: var(--color-menta-brillante);
+    border-color: var(--color-menta-brillante);
+    color: var(--color-oscuro-abismo);
+    font-weight: 600;
+  }
+
+  /* ---------- Cuadrícula y lista ---------- */
   .catalogo-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -333,6 +691,129 @@ const generosUnicos = Array.from(
     }
   }
 
+  /* La vista de lista usa siempre una sola columna, en cualquier ancho. */
+  .catalogo-grid.is-list {
+    grid-template-columns: 1fr;
+  }
+
+  .catalogo-item {
+    display: flex;
+  }
+
+  .catalogo-item[hidden] {
+    display: none;
+  }
+
+  .catalogo-item > :global(.book-card) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .is-list :global(.book-card) {
+    flex-direction: row;
+  }
+
+  .is-list :global(.cover-link) {
+    flex: none;
+    width: 7rem;
+    align-self: flex-start;
+  }
+
+  .is-list :global(.card-body) {
+    padding: var(--space-4);
+  }
+
+  .is-list :global(.card-cta) {
+    width: auto;
+  }
+
+  @media (min-width: 640px) {
+    .is-list :global(.cover-link) {
+      width: 11rem;
+    }
+
+    .is-list :global(.card-body) {
+      padding: var(--space-6);
+    }
+  }
+
+  /* ---------- Paginación ---------- */
+  .pagination-wrap {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .pagination[hidden] {
+    display: none;
+  }
+
+  .page-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pagination :global(.page-btn) {
+    min-width: 2.5rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-burdeos-base);
+    border: 1px solid var(--color-borde-sutil);
+    color: var(--color-texto-secundario);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .pagination :global(.page-btn:hover:not(:disabled)) {
+    border-color: var(--color-menta-principal);
+    color: var(--color-menta-brillante);
+  }
+
+  .pagination :global(.page-btn[aria-current='page']) {
+    background-color: var(--color-menta-brillante);
+    border-color: var(--color-menta-brillante);
+    color: var(--color-oscuro-abismo);
+    font-weight: 700;
+  }
+
+  .pagination :global(.page-btn:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .pagination :global(.page-btn:focus-visible) {
+    outline: 2px solid var(--color-menta-brillante);
+    outline-offset: 2px;
+  }
+
+  .pagination :global(.page-gap) {
+    padding-inline: var(--space-1);
+    color: var(--color-texto-atenuado);
+  }
+
+  .page-status {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-texto-secundario);
+  }
+
+  /* ---------- Estado vacío ---------- */
   .empty-state {
     margin-top: var(--space-8);
     padding: var(--space-10);
@@ -352,8 +833,8 @@ const generosUnicos = Array.from(
     margin: 0 0 var(--space-6);
     color: var(--color-texto-secundario);
   }
-    .book-card[hidden] {
+
+  .book-card[hidden] {
     display: none !important;
   }
-
 </style>

@@ -1,0 +1,110 @@
+---
+/**
+ * EndOfSample.astro
+ * Cierre de la muestra (última página del último capítulo abierto): indica el
+ * capítulo, enlaza el lector completo (sin coste) y permite pasar al siguiente
+ * fragmento solo cuando el capítulo que sigue está abierto (data-next-fragment).
+ * Si el siguiente está bloqueado o no existe, solo queda "Abrir Reader Completo",
+ * para no ofrecer dos botones que llevan al mismo sitio.
+ *
+ * El botón "Siguiente fragmento" lleva el atributo data-next-fragment; el script
+ * de ReaderWorkspace.astro es quien cambia de capítulo al pulsarlo.
+ */
+interface Props {
+  /** Número del capítulo que termina. */
+  capitulo: number;
+  /** Destino del botón "Abrir Reader Completo". */
+  lectorCompletoHref: string;
+  /** Capítulo que viene después, si existe. */
+  siguiente?: { numero: number; titulo: string; bloqueado?: boolean };
+}
+
+const { capitulo, lectorCompletoHref, siguiente } = Astro.props;
+const puedeAvanzar = Boolean(siguiente) && !siguiente?.bloqueado;
+---
+
+<section class="end-of-sample" aria-label={`Fin de la muestra, capítulo ${capitulo}`}>
+  <h3 class="eos-title font-lectura">Fin de la muestra · Capítulo {capitulo}</h3>
+
+  <div class="eos-actions">
+    <a class="btn btn-mint" href={lectorCompletoHref}>
+      Abrir Reader Completo
+      <span class="eos-free">Sin coste</span>
+    </a>
+
+    {
+      puedeAvanzar && (
+        <button type="button" class="btn btn-secondary" data-next-fragment>
+          Siguiente fragmento →
+        </button>
+      )
+    }
+  </div>
+
+  {
+    siguiente && !puedeAvanzar && (
+      <p class="eos-note">
+        Sigue con el Capítulo {siguiente.numero} · {siguiente.titulo} en el Reader completo.
+      </p>
+    )
+  }
+  {!siguiente && <p class="eos-note">Este es el último fragmento de la muestra.</p>}
+</section>
+
+<style>
+  .end-of-sample {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+    margin-top: var(--space-10);
+    padding: var(--space-8) var(--space-6);
+    border: 1px dashed currentColor;
+    border-radius: var(--radius-xl);
+    text-align: center;
+  }
+
+  .eos-title {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+    line-height: 1.25;
+  }
+
+  .eos-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+
+  .eos-free {
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius-full);
+    background-color: rgba(20, 2, 13, 0.14);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* El botón secundario hereda el color del tema del lector (burdeos, oscuro o papel). */
+  .eos-actions .btn-secondary {
+    background-color: transparent;
+    border-color: currentColor;
+    color: inherit;
+  }
+
+  .eos-actions .btn-secondary:hover:not(:disabled) {
+    background-color: rgba(163, 139, 143, 0.18);
+  }
+
+  .eos-actions .btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .eos-note {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+</style>
