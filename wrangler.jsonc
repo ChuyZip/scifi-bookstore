@@ -1,0 +1,13 @@
+{
+  // Configuración de despliegue en Cloudflare Workers (sitio estático de Astro).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "scifi-bookstore",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // Salida de `astro build`
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  // Necesario para `npx wrangler preview` (deploy de vistas previas de ramas/PRs).
+  "previews": {}
+}
