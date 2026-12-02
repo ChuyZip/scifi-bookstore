@@ -6,6 +6,7 @@ import BookCard, { type Libro } from '../components/BookCard.astro';
 import librosData from '../data/libros.json';
 import FiltroDestacados from '../components/FiltroDestacados.jsx';
 import RecomendadorAleatorio from '../components/RecomendadorAleatorio.jsx';
+import Manifiesto from '../components/Manifiesto.astro';
 
 const libros = librosData as Libro[];
 const destacados = libros.filter((libro) => libro.destacado);
@@ -44,6 +45,7 @@ const librosAleatorios = libros.map((libro) => ({
   currentPath="/"
 >
   <Hero destacados={destacados} />
+  <Manifiesto />
 
   <section class="featured-section reveal">
     <div class="container">
