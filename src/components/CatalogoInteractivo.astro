@@ -162,6 +162,14 @@ const generosUnicos = Array.from(
 
 <script>
   type Entrada = number | '…';
+  type EntradaIndice = { slug: string; titulo: string; autor: string; palabrasClave: string[] | string };
+
+  /** Minúsculas y sin acentos, para comparar búsquedas. */
+  const normalizar = (texto: string) =>
+    (texto || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
 
   /**
    * Números de página a mostrar, con elipsis cuando hay muchas.
@@ -194,21 +202,12 @@ const generosUnicos = Array.from(
   for (const root of document.querySelectorAll<HTMLElement>('[data-catalogo-root]')) {
     const grid = root.querySelector<HTMLElement>('[data-catalogo-grid]')!;
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-catalogo-item]'));
-  const normalizar = (texto: string) =>
-    (texto || '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
-
-  for (const root of document.querySelectorAll('[data-catalogo-root]')) {
     const searchInput = root.querySelector<HTMLInputElement>('[data-search-input]');
     const scanBtn = root.querySelector<HTMLButtonElement>('[data-scan-btn]');
     const counterEl = root.querySelector<HTMLElement>('[data-results-counter]');
     const filterButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
     const sortSelect = root.querySelector<HTMLSelectElement>('[data-sort-select]');
     const viewButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-view]'));
-    const grid = root.querySelector<HTMLElement>('[data-catalogo-grid]');
-    const cards = grid ? Array.from(grid.children) as HTMLElement[] : [];
     const emptyState = root.querySelector<HTMLElement>('[data-empty-state]');
     const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset-filters]');
     const pagination = root.querySelector<HTMLElement>('[data-pagination]');
@@ -225,6 +224,7 @@ const generosUnicos = Array.from(
     let activeGenre = 'todos';
     let sortKey = 'destacados';
     let currentPage = 1;
+    let indiceJson: EntradaIndice[] = [];
 
     const num = (el: HTMLElement, key: string) => Number(el.dataset[key] ?? 0);
     const porOrigen = (a: HTMLElement, b: HTMLElement) => num(a, 'orden') - num(b, 'orden');
@@ -254,6 +254,19 @@ const generosUnicos = Array.from(
         item.setAttribute('aria-pressed', String(active));
       }
     };
+
+    /** Slugs que coinciden con la búsqueda según el índice /search-index.json (título, autor, palabras clave). */
+    const slugsDelIndice = (query: string) =>
+      new Set(
+        indiceJson
+          .filter((entrada) => {
+            const claves = Array.isArray(entrada.palabrasClave)
+              ? entrada.palabrasClave.join(' ')
+              : String(entrada.palabrasClave || '');
+            return [entrada.titulo, entrada.autor, claves].some((t) => normalizar(t).includes(query));
+          })
+          .map((entrada) => entrada.slug)
+      );
 
     /** Refleja orden, vista, página, subgénero y búsqueda en la URL (sin añadir historial). */
     const escribirUrl = () => {
@@ -335,15 +348,20 @@ const generosUnicos = Array.from(
 
     /** `desdePaginacion`: el usuario cambió de página, así que se devuelve el foco y se sube. */
     const render = (desdePaginacion = false) => {
-      const query = (searchInput?.value ?? '').trim().toLowerCase();
+      const query = normalizar((searchInput?.value ?? '').trim());
+      const slugs = query && indiceJson.length > 0 ? slugsDelIndice(query) : null;
 
       const coinciden = items.filter((item) => {
         const card = item.querySelector<HTMLElement>('.book-card');
         const genre = card?.dataset.genero ?? '';
-        const text = card?.dataset.busqueda ?? '';
+        const text = normalizar(card?.dataset.busqueda ?? card?.textContent ?? '');
+        const id = card?.dataset.id ?? '';
+
         const matchesGenre = activeGenre === 'todos' || genre === activeGenre;
-        const matchesQuery = query === '' || text.includes(query);
-        return matchesGenre && matchesQuery;
+        const matchesQuery = query === '' || text.includes(query) || (slugs?.has(id) ?? false);
+        // Los filtros laterales (FiltrosBiblioteca) marcan las tarjetas que deben ocultarse.
+        const matchesPanel = card?.dataset.panelOculto !== 'true';
+        return matchesGenre && matchesQuery && matchesPanel;
       });
       const ordenados = [...coinciden].sort(comparadores[sortKey] ?? porOrigen);
       const resto = items.filter((item) => !coinciden.includes(item));
@@ -363,6 +381,11 @@ const generosUnicos = Array.from(
         item.hidden = true;
       });
 
+      if (counterEl) {
+        const n = ordenados.length;
+        counterEl.textContent = `${n} ${n === 1 ? 'obra encontrada' : 'obras encontradas'}`;
+      }
+
       if (emptyState) emptyState.hidden = ordenados.length > 0;
       renderPagination(totalPages, ordenados.length);
       escribirUrl();
@@ -375,87 +398,39 @@ const generosUnicos = Array.from(
 
         const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         root.scrollIntoView({ behavior: reducirMovimiento ? 'auto' : 'smooth', block: 'start' });
-    let indiceJson: Array<{ slug: string; titulo: string; autor: string; palabrasClave: string[] }> = [];
-
-    fetch('/search-index.json')
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => {
-        indiceJson = data;
-      })
-      .catch(() => {
-        indiceJson = [];
-      });
-
-    const applyFilters = () => {
-      const query = normalizar((searchInput?.value ?? '').trim());
-      let visibleCount = 0;
-
-      const slugsCoincidentes = new Set(
-        indiceJson
-          .filter((item) => {
-            const titulo = normalizar(item.titulo);
-            const autor = normalizar(item.autor);
-            const keywords = Array.isArray(item.palabrasClave)
-              ? normalizar(item.palabrasClave.join(' '))
-              : normalizar(String(item.palabrasClave || ''));
-            return (
-              titulo.includes(query) ||
-              autor.includes(query) ||
-              keywords.includes(query)
-            );
-          })
-          .map((item) => item.slug)
-      );
-
-      for (const card of cards) {
-        const genre = card.dataset.genero ?? '';
-        const text = normalizar(card.dataset.busqueda ?? card.textContent ?? '');
-        const cardSlug = card.dataset.slug ?? '';
-
-        const matchesGenre = activeGenre === 'todos' || genre === activeGenre;
-        const matchesQuery =
-          query === '' ||
-          (indiceJson.length > 0 && cardSlug
-            ? slugsCoincidentes.has(cardSlug)
-            : text.includes(query));
-
-        const matchesPanel = card.dataset.panelOculto !== 'true';
-        const visible = matchesGenre && matchesQuery && matchesPanel;
-        card.hidden = !visible;
-        card.style.display = visible ? '' : 'none';
-        if (visible) visibleCount += 1;
       }
+    };
 
-      if (counterEl) {
-        counterEl.textContent = `${visibleCount} ${
-          visibleCount === 1 ? 'obra encontrada' : 'obras encontradas'
-        }`;
-      }
-
-      if (emptyState) {
-        emptyState.hidden = visibleCount > 0;
-        emptyState.style.display = visibleCount > 0 ? 'none' : '';
-      }
+    const buscar = () => {
+      currentPage = 1;
+      render();
     };
 
     for (const btn of filterButtons) {
       btn.addEventListener('click', () => {
         activeGenre = btn.dataset.filter ?? 'todos';
         setActiveChip();
-        currentPage = 1;
-        render();
+        buscar();
       });
     }
 
-    searchInput?.addEventListener('input', () => {
-      currentPage = 1;
-      render();
+    // La búsqueda se ejecuta con "Escanear" o Enter; al vaciar el campo se restablece sola.
+    scanBtn?.addEventListener('click', buscar);
+    searchInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        buscar();
+      }
     });
+    searchInput?.addEventListener('input', () => {
+      if (searchInput.value.trim() === '') buscar();
+    });
+
+    document.addEventListener('filtros:cambio', buscar);
 
     sortSelect?.addEventListener('change', () => {
       sortKey = sortSelect.value;
-      currentPage = 1;
-      render();
+      buscar();
     });
 
     for (const btn of viewButtons) {
@@ -478,29 +453,24 @@ const generosUnicos = Array.from(
       if (!btn) return;
       currentPage = Number(btn.dataset.page);
       render(true);
-    scanBtn?.addEventListener('click', applyFilters);
-    document.addEventListener('filtros:cambio', applyFilters);
-
-    searchInput?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        applyFilters();
-      }
-    });
-
-    searchInput?.addEventListener('input', () => {
-      if (searchInput.value.trim() === '') {
-        applyFilters();
-      }
     });
 
     resetBtn?.addEventListener('click', () => {
       activeGenre = 'todos';
       if (searchInput) searchInput.value = '';
       setActiveChip();
-      currentPage = 1;
-      render();
+      buscar();
     });
+
+    fetch('/search-index.json')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: EntradaIndice[]) => {
+        indiceJson = Array.isArray(data) ? data : [];
+        if ((searchInput?.value ?? '').trim()) render();
+      })
+      .catch(() => {
+        indiceJson = [];
+      });
 
     leerUrl();
     render();
@@ -863,9 +833,8 @@ const generosUnicos = Array.from(
     margin: 0 0 var(--space-6);
     color: var(--color-texto-secundario);
   }
-</style>
-    .book-card[hidden] {
+
+  .book-card[hidden] {
     display: none !important;
   }
-
 </style>
