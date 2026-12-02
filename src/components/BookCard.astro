@@ -28,6 +28,12 @@ export interface Libro {
   destacado: boolean;
   /** Activa la insignia "Más leído esta semana" en la tarjeta. */
   masLeidoSemana?: boolean;
+  /** Identificador del universo compartido usado para relacionar obras. */
+  universoId?: string;
+  /** Tipo editorial del relato mostrado en fichas relacionadas. */
+  tipoRelacion?: 'Precuela' | 'Spin-off' | 'Historia corta';
+  /** IDs explícitos de obras relacionadas dentro del mismo universo. */
+  relaciones?: string[];
   portada: string;
   sinopsis: string;
   etiquetas: string[];
