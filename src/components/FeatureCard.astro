@@ -1,0 +1,143 @@
+---
+/**
+ * Tarjeta de característica reutilizable.
+ *
+ * - variante "ventaja": compacta, para una ventaja corta (icono + título + texto).
+ * - variante "destacada": más grande, con etiqueta y una lista de puntos.
+ *
+ * El icono se pasa por el slot "icono" (un <svg> con stroke="currentColor").
+ */
+interface Props {
+  titulo: string;
+  descripcion: string;
+  etiqueta?: string;
+  puntos?: string[];
+  variante?: 'ventaja' | 'destacada';
+}
+
+const { titulo, descripcion, etiqueta, puntos = [], variante = 'ventaja' } = Astro.props;
+---
+
+<article class:list={['feature-card', `feature-card--${variante}`]}>
+  <span class="feature-icon" aria-hidden="true">
+    <slot name="icono" />
+  </span>
+
+  {etiqueta && <span class="feature-tag">{etiqueta}</span>}
+
+  <h3 class="feature-title">{titulo}</h3>
+  <p class="feature-text body-pretty">{descripcion}</p>
+
+  {
+    puntos.length > 0 && (
+      <ul class="feature-points">
+        {puntos.map((punto) => (
+          <li>{punto}</li>
+        ))}
+      </ul>
+    )
+  }
+</article>
+
+<style>
+  .feature-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-burdeos-base);
+    border: 1px solid var(--color-borde-sutil);
+    transition:
+      transform 320ms var(--ease-editorial),
+      border-color 320ms var(--ease-editorial);
+  }
+
+  .feature-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-borde-menta);
+  }
+
+  .feature-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-menta-oscura);
+    border: 1px solid var(--color-borde-menta);
+    color: var(--color-menta-brillante);
+  }
+
+  .feature-icon :global(svg) {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  /* Etiqueta: texto oscuro sobre menta para mantener buen contraste */
+  .feature-tag {
+    align-self: flex-start;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-menta-brillante);
+    color: var(--color-oscuro-abismo);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .feature-title {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    color: var(--color-texto-principal);
+  }
+
+  .feature-text {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--color-texto-secundario);
+  }
+
+  .feature-points {
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .feature-points li {
+    position: relative;
+    padding-left: 1.4rem;
+    font-size: 0.92rem;
+    color: var(--color-texto-secundario);
+  }
+
+  .feature-points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-menta-brillante);
+  }
+
+  /* Variante destacada: más aire y fondo más elevado */
+  .feature-card--destacada {
+    padding: var(--space-8);
+    background-color: var(--color-burdeos-elevado);
+  }
+
+  .feature-card--destacada .feature-title {
+    font-size: 1.4rem;
+  }
+
+  .feature-card--destacada .feature-text {
+    font-size: 1rem;
+  }
+</style>

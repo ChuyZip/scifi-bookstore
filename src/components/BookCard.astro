@@ -1,5 +1,7 @@
 STRO
 ---
+import PreviewModal from './PreviewModal.jsx';
+
 export interface Capitulo {
   numero: number;
   titulo: string;
@@ -29,6 +31,14 @@ export interface Libro {
   codigoArchivo: string;
   valoracion: number;
   destacado: boolean;
+  /** Activa la insignia "Más leído esta semana" en la tarjeta. */
+  masLeidoSemana?: boolean;
+  /** Identificador del universo compartido usado para relacionar obras. */
+  universoId?: string;
+  /** Tipo editorial del relato mostrado en fichas relacionadas. */
+  tipoRelacion?: 'Precuela' | 'Spin-off' | 'Historia corta';
+  /** IDs explícitos de obras relacionadas dentro del mismo universo. */
+  relaciones?: string[];
   portada: string;
   sinopsis: string;
   etiquetas: string[];
@@ -40,10 +50,25 @@ interface Props {
 }
  
 const { libro } = Astro.props;
+  /** Fuerza (true/false) la insignia "Más leído esta semana"; si se omite se usa libro.masLeidoSemana. */
+  masLeido?: boolean;
+}
+
+const ETIQUETA_ACCESO = 'Acceso íntegro · Gratuito';
+const ETIQUETA_MAS_LEIDO = 'Más leído esta semana';
+
+const { libro, masLeido } = Astro.props;
+
+const mostrarMasLeido = masLeido ?? libro.masLeidoSemana ?? false;
+const urlLector = `/leer/${libro.id}/`;
+const urlFicha = `/libros/${libro.id}/`;
+const capituloPreview = libro.capitulos[0];
+const valoracion = libro.valoracion.toFixed(1);
 ---
  
 <article
   class="book-card"
+  data-id={libro.id}
   data-genero={libro.generoSlug}
   data-valoracion={libro.valoracion}
   data-paginas={libro.paginas}
@@ -92,6 +117,20 @@ const { libro } = Astro.props;
   </div>
 </article>
  
+      {capituloPreview && (
+        <PreviewModal
+          client:visible
+          libroId={libro.id}
+          titulo={libro.tituloCorto}
+          autor={libro.autor}
+          portada={libro.portada}
+          capitulo={capituloPreview}
+        />
+      )}
+    </div>
+  </div>
+</article>
+
 <style>
   .book-card {
     display: flex;
@@ -207,11 +246,29 @@ const { libro } = Astro.props;
   }
  
   .card-actions {
+    display: flex;
     padding-top: var(--space-2);
   }
  
   .card-cta {
     width: 100%;
+    gap: var(--space-2);
+  }
+
+  .card-actions .btn-primary {
+    flex: 1;
+  }
+
+  .card-actions .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book-card,
+    .book-cover {
+      transition: none;
+    }
   }
 </style>
  

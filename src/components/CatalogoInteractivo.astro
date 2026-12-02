@@ -28,15 +28,18 @@ const generosUnicos = Array.from(
         <div class="search-box">
           <img src="/iconos/buscar.svg" alt="" width="18" height="18" class="search-icon" />
           <label for="buscador-libros" class="sr-only">
-            Buscar por título, autor o temática
+            Buscar por título, autor o palabras clave
           </label>
           <input
             id="buscador-libros"
             type="search"
-            placeholder="Buscar por título, autor o subgénero..."
+            placeholder="Buscar por título, autor o palabras clave..."
             class="search-input"
             data-search-input
           />
+          <button type="button" class="btn-escanear" data-scan-btn>
+            Escanear
+          </button>
         </div>
 
         <div class="filter-bar" role="group" aria-label="Filtrar por subgénero">
@@ -103,6 +106,12 @@ const generosUnicos = Array.from(
       </div>
     )
   }
+
+  <header class="results-counter-header">
+    <h2 class="results-counter-title" data-results-counter>
+      Mostrando {libros.length} {libros.length === 1 ? 'obra' : 'obras'}
+    </h2>
+  </header>
 
   <div class="catalogo-grid" data-catalogo-grid>
     {
@@ -185,10 +194,21 @@ const generosUnicos = Array.from(
   for (const root of document.querySelectorAll<HTMLElement>('[data-catalogo-root]')) {
     const grid = root.querySelector<HTMLElement>('[data-catalogo-grid]')!;
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-catalogo-item]'));
+  const normalizar = (texto: string) =>
+    (texto || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+  for (const root of document.querySelectorAll('[data-catalogo-root]')) {
     const searchInput = root.querySelector<HTMLInputElement>('[data-search-input]');
+    const scanBtn = root.querySelector<HTMLButtonElement>('[data-scan-btn]');
+    const counterEl = root.querySelector<HTMLElement>('[data-results-counter]');
     const filterButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
     const sortSelect = root.querySelector<HTMLSelectElement>('[data-sort-select]');
     const viewButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-view]'));
+    const grid = root.querySelector<HTMLElement>('[data-catalogo-grid]');
+    const cards = grid ? Array.from(grid.children) as HTMLElement[] : [];
     const emptyState = root.querySelector<HTMLElement>('[data-empty-state]');
     const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset-filters]');
     const pagination = root.querySelector<HTMLElement>('[data-pagination]');
@@ -355,6 +375,66 @@ const generosUnicos = Array.from(
 
         const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         root.scrollIntoView({ behavior: reducirMovimiento ? 'auto' : 'smooth', block: 'start' });
+    let indiceJson: Array<{ slug: string; titulo: string; autor: string; palabrasClave: string[] }> = [];
+
+    fetch('/search-index.json')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        indiceJson = data;
+      })
+      .catch(() => {
+        indiceJson = [];
+      });
+
+    const applyFilters = () => {
+      const query = normalizar((searchInput?.value ?? '').trim());
+      let visibleCount = 0;
+
+      const slugsCoincidentes = new Set(
+        indiceJson
+          .filter((item) => {
+            const titulo = normalizar(item.titulo);
+            const autor = normalizar(item.autor);
+            const keywords = Array.isArray(item.palabrasClave)
+              ? normalizar(item.palabrasClave.join(' '))
+              : normalizar(String(item.palabrasClave || ''));
+            return (
+              titulo.includes(query) ||
+              autor.includes(query) ||
+              keywords.includes(query)
+            );
+          })
+          .map((item) => item.slug)
+      );
+
+      for (const card of cards) {
+        const genre = card.dataset.genero ?? '';
+        const text = normalizar(card.dataset.busqueda ?? card.textContent ?? '');
+        const cardSlug = card.dataset.slug ?? '';
+
+        const matchesGenre = activeGenre === 'todos' || genre === activeGenre;
+        const matchesQuery =
+          query === '' ||
+          (indiceJson.length > 0 && cardSlug
+            ? slugsCoincidentes.has(cardSlug)
+            : text.includes(query));
+
+        const matchesPanel = card.dataset.panelOculto !== 'true';
+        const visible = matchesGenre && matchesQuery && matchesPanel;
+        card.hidden = !visible;
+        card.style.display = visible ? '' : 'none';
+        if (visible) visibleCount += 1;
+      }
+
+      if (counterEl) {
+        counterEl.textContent = `${visibleCount} ${
+          visibleCount === 1 ? 'obra encontrada' : 'obras encontradas'
+        }`;
+      }
+
+      if (emptyState) {
+        emptyState.hidden = visibleCount > 0;
+        emptyState.style.display = visibleCount > 0 ? 'none' : '';
       }
     };
 
@@ -398,6 +478,20 @@ const generosUnicos = Array.from(
       if (!btn) return;
       currentPage = Number(btn.dataset.page);
       render(true);
+    scanBtn?.addEventListener('click', applyFilters);
+    document.addEventListener('filtros:cambio', applyFilters);
+
+    searchInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyFilters();
+      }
+    });
+
+    searchInput?.addEventListener('input', () => {
+      if (searchInput.value.trim() === '') {
+        applyFilters();
+      }
     });
 
     resetBtn?.addEventListener('click', () => {
@@ -412,6 +506,7 @@ const generosUnicos = Array.from(
     render();
   }
 </script>
+
 
 <style>
   .sr-only {
@@ -430,7 +525,7 @@ const generosUnicos = Array.from(
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    margin-bottom: var(--space-8);
+    margin-bottom: var(--space-6);
     padding: var(--space-6);
     border-radius: var(--radius-xl);
     background-color: var(--color-oscuro-superficie);
@@ -441,6 +536,7 @@ const generosUnicos = Array.from(
     position: relative;
     display: flex;
     align-items: center;
+    gap: var(--space-3);
   }
 
   .search-icon {
@@ -451,6 +547,7 @@ const generosUnicos = Array.from(
   }
 
   .search-input {
+    flex: 1;
     width: 100%;
     padding: 0.75rem 1rem 0.75rem 2.75rem;
     border-radius: var(--radius-md);
@@ -469,6 +566,38 @@ const generosUnicos = Array.from(
     outline: none;
     border-color: var(--color-menta-brillante);
     box-shadow: 0 0 0 3px rgba(168, 243, 189, 0.16);
+  }
+
+  .btn-escanear {
+    padding: 0.75rem 1.35rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-menta-brillante);
+    border: 1px solid var(--color-menta-brillante);
+    color: var(--color-oscuro-abismo);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 180ms var(--ease-editorial), transform 120ms var(--ease-editorial);
+  }
+
+  .btn-escanear:hover {
+    opacity: 0.92;
+  }
+
+  .btn-escanear:active {
+    transform: scale(0.98);
+  }
+
+  .results-counter-header {
+    margin-bottom: var(--space-4);
+  }
+
+  .results-counter-title {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--color-texto-secundario);
   }
 
   .filter-bar {
@@ -734,4 +863,9 @@ const generosUnicos = Array.from(
     margin: 0 0 var(--space-6);
     color: var(--color-texto-secundario);
   }
+</style>
+    .book-card[hidden] {
+    display: none !important;
+  }
+
 </style>

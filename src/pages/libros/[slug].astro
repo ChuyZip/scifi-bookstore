@@ -24,6 +24,14 @@ const urlMarkdown = `/libros/${libro.id}.md`;
 const abierto = esLicenciaAbierta(libro.licencia);
 const valoracion = libro.valoracion.toFixed(1);
 const resenas = (libro.resenas ?? 0).toLocaleString('es-MX');
+const relacionados = (libro.relaciones ?? [])
+  .map((id) => (librosData as Libro[]).find((obra) => obra.id === id))
+  .filter(
+    (obra): obra is Libro =>
+      Boolean(obra) &&
+      obra?.universoId === libro.universoId &&
+      obra?.id !== libro.id,
+  );
 
 const metadatos = [
   { etiqueta: 'Publicación', valor: String(libro.anio) },
@@ -122,6 +130,47 @@ const metadatos = [
         </div>
       </div>
     </div>
+
+    {relacionados.length > 0 && (
+      <section class="relatos-universo" aria-labelledby="relatos-universo-titulo">
+        <div class="relatos-cabecera">
+          <div>
+            <p class="relatos-kicker">Misma constelación narrativa</p>
+            <h2 id="relatos-universo-titulo">Relatos del mismo universo</h2>
+          </div>
+          <a href="/biblioteca/" class="relatos-catalogo">
+            Explorar catálogo entero
+          </a>
+        </div>
+
+        <div class="relatos-grid">
+          {relacionados.map((relato) => (
+            <article class="relato-card">
+              <a href={`/libros/${relato.id}/`} class="relato-portada" aria-label={`Ver ficha de ${relato.titulo}`}>
+                <img
+                  src={relato.portada}
+                  alt={`Portada de ${relato.titulo} por ${relato.autor}`}
+                  width="400"
+                  height="560"
+                  loading="lazy"
+                />
+              </a>
+              <div class="relato-info">
+                <span class="relato-etiqueta">{relato.tipoRelacion ?? 'Historia corta'}</span>
+                <h3>
+                  <a href={`/libros/${relato.id}/`}>{relato.tituloCorto}</a>
+                </h3>
+                <p class="relato-autor">por {relato.autor}</p>
+                <p class="relato-paginas">{relato.paginas} páginas</p>
+                <a href={`/leer/${relato.id}/`} class="btn btn-mint relato-leer">
+                  Leer tomo
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
   </section>
 </BaseLayout>
 
@@ -386,5 +435,117 @@ const metadatos = [
     margin: 0;
     font-size: 0.85rem;
     color: var(--color-texto-atenuado);
+  }
+
+  .relatos-universo {
+    margin-top: var(--space-16);
+    padding-top: var(--space-10);
+    border-top: 1px solid var(--color-borde-sutil);
+  }
+
+  .relatos-cabecera {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+
+  .relatos-kicker {
+    margin: 0 0 var(--space-2);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-menta-principal);
+  }
+
+  .relatos-cabecera h2 {
+    margin: 0;
+    font-family: var(--font-lectura);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .relatos-catalogo {
+    flex-shrink: 0;
+    color: var(--color-menta-brillante);
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+
+  .relatos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-5);
+  }
+
+  .relato-card {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-borde-sutil);
+    border-radius: var(--radius-xl);
+    background: var(--color-burdeos-base);
+  }
+
+  .relato-portada {
+    display: block;
+    min-height: 176px;
+    overflow: hidden;
+  }
+
+  .relato-portada img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .relato-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-4);
+  }
+
+  .relato-etiqueta {
+    padding: 0.18rem 0.52rem;
+    border-radius: var(--radius-full);
+    background: rgba(0, 85, 45, 0.35);
+    border: 1px solid var(--color-borde-menta);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--color-aqua-clara);
+  }
+
+  .relato-info h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.25;
+  }
+
+  .relato-autor,
+  .relato-paginas {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--color-texto-secundario);
+  }
+
+  .relato-leer {
+    margin-top: auto;
+  }
+
+  @media (max-width: 640px) {
+    .relatos-cabecera {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .relato-card {
+      grid-template-columns: 104px 1fr;
+    }
   }
 </style>
