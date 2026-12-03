@@ -1,6 +1,5 @@
 ---
 import type { Libro } from './BookCard.astro';
-import EndOfSample from './EndOfSample.astro';
 
 interface Props {
   libro: Libro;
@@ -31,25 +30,17 @@ const paginar = (parrafos: string[]) => {
   return grupos;
 };
 
-// Lista plana de páginas de la muestra, en orden de lectura.
+// Lista plana de páginas del libro, en orden de lectura.
 const paginas = abiertos.flatMap((cap, capIdx) => {
   const grupos = paginar(cap.parrafos);
-  // Capítulo que sigue en el libro completo (puede estar bloqueado).
-  const siguiente = libro.capitulos[libro.capitulos.indexOf(cap) + 1];
   return grupos.map((parrafos, n) => ({
     cap,
     capIdx,
     parrafos,
-    siguiente,
     esPrimera: n === 0,
-    // Solo la última página del último capítulo abierto cierra la muestra.
-    esFinMuestra: n === grupos.length - 1 && capIdx === abiertos.length - 1,
   }));
 });
 const totalPaginas = paginas.length;
-
-// TODO: confirmar la ruta real del lector completo (o definir `lectorCompleto` en libros.json).
-const lectorCompletoHref = libro.lectorCompleto ?? `/leer/${libro.id}/completo/`;
 ---
 
 <section class="reader-shell" data-reader-shell data-book-id={libro.id}>
@@ -183,7 +174,7 @@ const lectorCompletoHref = libro.lectorCompleto ?? `/leer/${libro.id}/completo/`
         <div
           class="progress-track"
           role="progressbar"
-          aria-label="Progreso de la muestra"
+          aria-label="Progreso de lectura"
           aria-valuemin="0"
           aria-valuemax={totalPaginas}
           aria-valuenow="1"
@@ -197,7 +188,7 @@ const lectorCompletoHref = libro.lectorCompleto ?? `/leer/${libro.id}/completo/`
           </div>
         </div>
         <p class="progress-text" data-progress-text>
-          Progreso de la muestra: 1 de {totalPaginas} páginas
+          Progreso de lectura: 1 de {totalPaginas} páginas
         </p>
       </div>
 
@@ -220,16 +211,6 @@ const lectorCompletoHref = libro.lectorCompleto ?? `/leer/${libro.id}/completo/`
               <div class="chapter-prose font-georgia" data-prose>
                 {pagina.parrafos.map((parrafo) => <p class="body-pretty">{parrafo}</p>)}
               </div>
-
-              {
-                pagina.esFinMuestra && (
-                  <EndOfSample
-                    capitulo={pagina.cap.numero}
-                    lectorCompletoHref={lectorCompletoHref}
-                    siguiente={pagina.siguiente}
-                  />
-                )
-              }
 
               <footer class="chapter-footer">
                 <button
@@ -367,7 +348,7 @@ const lectorCompletoHref = libro.lectorCompleto ?? `/leer/${libro.id}/completo/`
       }
       progressBar?.setAttribute('aria-valuenow', String(read));
       if (progressText) {
-        progressText.textContent = `Progreso de la muestra: ${read} de ${panels.length} páginas`;
+        progressText.textContent = `Progreso de lectura: ${read} de ${panels.length} páginas`;
       }
 
       persist();

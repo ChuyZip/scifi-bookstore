@@ -57,8 +57,6 @@
         "titulo": "Salto subespacial y anomalías",
         "tiempo": "11 min",
         "bitacora": "Telemetría de Casco // Nodo 09 · Comandante Mara Silva",
-        "bloqueado": true,
-        "estado": "Disponible en la edición completa",
         "parrafos": [
           "El descenso hacia la cara interior del anillo exigió apagar los compensadores inerciales principales para evitar resonancias con la red magnética de la estructura. Cada kilómetro recorrido reducía la radiación de fondo hasta dejar la cabina sumida en una quietud casi orgánica.",
           "En los visores ópticos, las placas del mega anillo revelaron incrustaciones de vidrio obsidiana grabadas con series geométricas que cambiaban de inclinación conforme variaba el ángulo de la luz estelar. No era un monumento muerto; el sistema respiraba energía residual de la enana blanca mediante filamentos superconductores.",
@@ -124,8 +122,6 @@
         "titulo": "Protocolo de liberación",
         "tiempo": "9 min",
         "bitacora": "Transmisión Abierta // Frecuencia Libre",
-        "bloqueado": true,
-        "estado": "Disponible en la edición completa",
         "parrafos": [
           "A medianoche, los paneles publicitarios de tres kilómetros de altura parpadearon durante medio segundo. Nadie en las torres ejecutivas advirtió la microinterrupción, pero en cuatro mil terminales domésticos del Anillo Tres se abrió de golpe una biblioteca entera de planos públicos.",
           "Lin Mei desconectó el cable de fibra, guardó el cristal óptico en su chaqueta y salió al corredor húmedo antes de que sonaran las sirenas de mantenimiento."
@@ -189,8 +185,6 @@
         "titulo": "Retorno balístico",
         "tiempo": "11 min",
         "bitacora": "Maniobra Oberth // Ignición de Salida",
-        "bloqueado": true,
-        "estado": "Disponible en la edición completa",
         "parrafos": [
           "Cuando los motores de fusión encendieron la maniobra de escape en el periastro exacto, la estructura entera del observatorio crujió como un casco de madera sometido a presión abisal.",
           "Veinte minutos más tarde, libres del cono de sombra gravitacional, las pantallas volvieron a recibir el mapa estelar sin distorsión. En el buzón de entrada aguardaban cuatro décadas de historia humana esperando ser leídas."
@@ -254,8 +248,6 @@
         "titulo": "Archivo acústico abierto",
         "tiempo": "9 min",
         "bitacora": "Informe Final de Misión // Dominio Público",
-        "bloqueado": true,
-        "estado": "Disponible en la edición completa",
         "parrafos": [
           "La tripulación decidió desactivar los sonares de mapeo invasivo y dejar únicamente micrófonos pasivos fondeados sobre el sedimento orgánico.",
           "Desde entonces, cada noche terrestre los observatorios aficionados pueden sintonizar el archivo público y escuchar cómo canta un océano sin agua a mil cuatrocientos millones de kilómetros del Sol."
@@ -319,8 +311,6 @@
         "titulo": "La cosecha de la aurora",
         "tiempo": "7 min",
         "bitacora": "Fiesta del Ciclo Orbital // Día 11.2",
-        "bloqueado": true,
-        "estado": "Disponible en la edición completa",
         "parrafos": [
           "Cada once días terrestres, cuando las mareas térmicas equilibraban las corrientes de aire entre el hemisferio diurno y el helado, la aldea apagaba las lámparas de servicio para contemplar las auroras verdes recorrer la bóveda atmosférica.",
           "Sobre mesas largas de madera laminada compartían pan recién horneado, infusiones de hoja oscura y nuevos capítulos de sus crónicas impresos en papel de fibra agrícola."
@@ -385,8 +375,6 @@
         "titulo": "La biblioteca común",
         "tiempo": "10 min",
         "bitacora": "Epílogo // Archivo Compartido",
-        "bloqueado": true,
-        "estado": "Disponible en la edición completa",
         "parrafos": [
           "Antes de sellar definitivamente la cámara de interferometría para evitar la decoherencia térmica del edificio, ambas versiones del laboratorio intercambiaron un índice completo de sus descubrimientos y relatos pendientes.",
           "El resultado fue un manuscrito híbrido que ningún autor individual habría podido completar por sí solo en una sola línea temporal."
