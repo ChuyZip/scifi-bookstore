@@ -1,0 +1,430 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const canales = [
+  {
+    titulo: 'Repositorio en GitHub',
+    detalle: 'Reporta errores, sugiere mejoras o propón nuevas obras para el catálogo.',
+    etiqueta: 'github.com/ChuyZip/scifi-bookstore',
+    href: 'https://github.com/ChuyZip/scifi-bookstore',
+    externo: true,
+  },
+  {
+    titulo: 'Correo directo',
+    detalle: 'Para consultas editoriales, licencias abiertas o colaboraciones.',
+    etiqueta: 'contacto@ejemplo.com',
+    href: 'mailto:contacto@ejemplo.com',
+    externo: false,
+  },
+];
+
+const colaboradores = [
+  { usuario: 'ChuyZip', nombre: 'Jesús Rosales', rol: 'Creador' },
+  { usuario: 'ChristianAguero', rol: 'Colaborador' },
+  { usuario: 'DaiYeer', rol: 'Colaborador' },
+  { usuario: 'JorgeEspejel12', rol: 'Colaborador' },
+  { usuario: 'rayanfregoso249864-maker', rol: 'Colaborador' },
+];
+---
+
+<BaseLayout
+  title="Contacto | Archivo Estelar"
+  description="Envía sugerencias, reporta fallos o ponte en contacto con el equipo de Archivo Estelar."
+  currentPath="/contacto/"
+>
+  <section class="contact-section">
+    <div class="container contact-wrap">
+      <header class="contact-header">
+        <span class="badge">Canal de transmisiones</span>
+        <h1 class="font-lectura heading-balance">Contacto y sugerencias</h1>
+        <p class="body-pretty">
+          ¿Encontraste algún detalle en el lector, quieres proponer una historia de ciencia ficción
+          o colaborar con el archivo? Escríbenos desde aquí o usa nuestros canales directos.
+        </p>
+      </header>
+
+      <div class="contact-grid">
+        <form class="contact-card contact-form" data-contact-form novalidate>
+          <div class="field">
+            <label for="contact-name">Nombre</label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              placeholder="Tu nombre o alias"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="contact-email">Correo electrónico</label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              placeholder="tu@correo.com"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="contact-topic">Motivo</label>
+            <select id="contact-topic" name="topic">
+              <option value="sugerencia">Sugerir un libro o mejora</option>
+              <option value="error">Reportar un error en el sitio</option>
+              <option value="colaboracion">Colaboración / Licencia abierta</option>
+              <option value="otro">Otro asunto</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="contact-message">Mensaje</label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows="5"
+              placeholder="Cuéntanos en qué podemos ayudarte..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-mint">Enviar transmisión</button>
+            <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+          </div>
+        </form>
+
+        <aside class="contact-aside">
+          <div class="contact-card">
+            <h2 class="font-lectura">Canales directos</h2>
+            <ul class="channel-list">
+              {
+                canales.map((canal) => (
+                  <li class="channel-item">
+                    <strong>{canal.titulo}</strong>
+                    <p>{canal.detalle}</p>
+                    <a
+                      href={canal.href}
+                      class="channel-link"
+                      target={canal.externo ? '_blank' : undefined}
+                      rel={canal.externo ? 'noopener noreferrer' : undefined}
+                    >
+                      {canal.etiqueta}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="contact-card faq-card">
+            <h2 class="font-lectura">Preguntas frecuentes</h2>
+            <dl class="faq-list">
+              <div>
+                <dt>¿Necesito crear una cuenta para leer?</dt>
+                <dd>
+                  No. Todas las obras se leen directamente en el navegador, sin registro y sin
+                  coste.
+                </dd>
+              </div>
+              <div>
+                <dt>¿Dónde se guarda mi progreso?</dt>
+                <dd>
+                  Tus ajustes de tipografía, tema y página actual se guardan localmente en tu
+                  navegador.
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+
+      <section class="contact-card collaborators-card" aria-labelledby="colaboradores-titulo">
+        <div class="collaborators-head">
+          <h2 id="colaboradores-titulo" class="font-lectura">Colaboradores del proyecto</h2>
+          <p>Equipo detrás de Archivo Estelar en GitHub.</p>
+        </div>
+        <ul class="collaborators-grid">
+          {
+            colaboradores.map((c) => (
+              <li>
+                <a
+                  href={`https://github.com/${c.usuario}`}
+                  class="collaborator-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <img
+                    src={`https://github.com/${c.usuario}.png?size=96`}
+                    alt={`Avatar de ${c.usuario}`}
+                    width="44"
+                    height="44"
+                    loading="lazy"
+                  />
+                  <div>
+                    <strong>{c.usuario}</strong>
+                    <small>{c.nombre ? `${c.nombre} · ${c.rol}` : c.rol}</small>
+                  </div>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const statusEl = document.querySelector<HTMLElement>('[data-form-status]');
+
+  if (form && statusEl) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        statusEl.textContent = 'Completa los campos requeridos antes de enviar.';
+        statusEl.className = 'form-status is-error';
+        return;
+      }
+
+      statusEl.textContent =
+        'Transmisión registrada localmente. Para seguimiento directo, también puedes abrir una issue en GitHub.';
+      statusEl.className = 'form-status is-success';
+      form.reset();
+    });
+  }
+</script>
+
+<style>
+  .contact-section {
+    padding-block: var(--space-16) var(--space-20);
+    flex: 1;
+  }
+
+  .contact-wrap {
+    display: grid;
+    gap: var(--space-10);
+  }
+
+  .contact-header {
+    max-width: 42rem;
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .contact-header h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1.15;
+  }
+
+  .contact-header p {
+    margin: 0;
+    color: var(--color-texto-secundario);
+  }
+
+  .contact-grid {
+    display: grid;
+    gap: var(--space-8);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .contact-card {
+    padding: var(--space-8);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-oscuro-superficie);
+    border: 1px solid var(--color-borde-sutil);
+  }
+
+  .contact-form {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .field label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-texto-principal);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-borde-sutil);
+    background-color: var(--color-oscuro-abismo);
+    color: var(--color-texto-principal);
+    font: inherit;
+    transition: border-color 180ms var(--ease-editorial);
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--color-menta-brillante);
+  }
+
+  .field textarea {
+    resize: vertical;
+  }
+
+  .form-actions {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+  }
+
+  .form-status {
+    margin: 0;
+    font-size: 0.9rem;
+    min-height: 1.4em;
+  }
+
+  .form-status.is-success {
+    color: var(--color-menta-brillante);
+  }
+
+  .form-status.is-error {
+    color: var(--color-burdeos-suave);
+  }
+
+  .contact-aside {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .contact-aside h2 {
+    margin: 0 0 var(--space-4);
+    font-size: 1.35rem;
+  }
+
+  .channel-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .channel-item strong {
+    display: block;
+    margin-bottom: var(--space-1);
+  }
+
+  .channel-item p {
+    margin: 0 0 var(--space-2);
+    font-size: 0.92rem;
+    color: var(--color-texto-secundario);
+  }
+
+  .channel-link {
+    color: var(--color-menta-brillante);
+    font-size: 0.92rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .faq-list {
+    margin: 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .faq-list dt {
+    font-weight: 600;
+    margin-bottom: var(--space-1);
+  }
+
+  .faq-list dd {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--color-texto-secundario);
+  }
+
+  .collaborators-card {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .collaborators-head h2 {
+    margin: 0 0 var(--space-1);
+    font-size: 1.4rem;
+  }
+
+  .collaborators-head p {
+    margin: 0;
+    color: var(--color-texto-secundario);
+    font-size: 0.95rem;
+  }
+
+  .collaborators-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .collaborator-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-borde-sutil);
+    background-color: var(--color-oscuro-abismo);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 180ms var(--ease-editorial), transform 180ms var(--ease-editorial);
+  }
+
+  .collaborator-link:hover {
+    border-color: var(--color-menta-brillante);
+    transform: translateY(-2px);
+  }
+
+  .collaborator-link img {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+    border: 1px solid var(--color-borde-sutil);
+    flex-shrink: 0;
+  }
+
+  .collaborator-link strong {
+    display: block;
+    font-size: 0.96rem;
+    color: var(--color-texto-principal);
+  }
+
+  .collaborator-link small {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--color-texto-secundario);
+  }
+
+  @media (max-width: 860px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .contact-card {
+      padding: var(--space-6);
+    }
+  }
+</style>
